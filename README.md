@@ -107,10 +107,6 @@ mvn test
 
 Without `DB_URL` the database tests are skipped, not failed.
 
-## Building the executable (Windows)
-
-Requirements: JDK 23 on PATH (`jpackage` is part of it), Maven. Close the IDE, then run `build-exe.bat` in the project folder. It runs Maven (`copy-dependencies` puts all libraries in `target/libs`), collects the jar and libraries and calls `jpackage`. Result: `dist\MediCare\MediCare.exe` with the icon `assets/icon.ico`. If nothing opens, run `build-exe.bat console` to see the error in a console window. To share the app zip the whole `dist\MediCare` folder (it is built with the placeholder database password, so no secret is inside); the first start on the other PC asks for its MySQL login.
-
 ## Project Structure
 
 ```
