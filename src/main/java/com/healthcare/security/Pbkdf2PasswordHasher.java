@@ -7,15 +7,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-/**
- * Salted, adaptive password hashing with PBKDF2-HMAC-SHA256.
- * Stored form:  pbkdf2$iterations$salt$hash  (salt and hash are Base64).
- * The iteration count lives inside the stored text, so it can be raised later and old
- * hashes are upgraded the next time the user logs in ({@link #needsRehash}).
- */
 public class Pbkdf2PasswordHasher implements PasswordHasher {
-
-    /** OWASP's 2023 recommendation for PBKDF2-HMAC-SHA256. */
     public static final int DEFAULT_ITERATIONS = 600_000;
 
     private static final String PREFIX = "pbkdf2";
@@ -29,7 +21,6 @@ public class Pbkdf2PasswordHasher implements PasswordHasher {
         this(DEFAULT_ITERATIONS);
     }
 
-    /** Lower counts are only meant for fast unit tests. */
     public Pbkdf2PasswordHasher(int iterations) {
         if (iterations < 1) {
             throw new IllegalArgumentException("iterations must be positive");
@@ -37,6 +28,7 @@ public class Pbkdf2PasswordHasher implements PasswordHasher {
         this.iterations = iterations;
     }
 
+    //creates a salted PBKDF2 hash
     @Override
     public String hash(String password) {
         byte[] salt = new byte[SALT_BYTES];
@@ -46,6 +38,7 @@ public class Pbkdf2PasswordHasher implements PasswordHasher {
         return PREFIX + "$" + iterations + "$" + b64.encodeToString(salt) + "$" + b64.encodeToString(hash);
     }
 
+    //checks a password against a stored hash
     @Override
     public boolean verify(String password, String stored) {
         if (password == null || stored == null) {
@@ -60,12 +53,13 @@ public class Pbkdf2PasswordHasher implements PasswordHasher {
             byte[] salt = Base64.getDecoder().decode(parts[2]);
             byte[] expected = Base64.getDecoder().decode(parts[3]);
             byte[] actual = derive(password, salt, storedIterations);
-            return MessageDigest.isEqual(expected, actual);   // constant-time compare
+            return MessageDigest.isEqual(expected, actual);
         } catch (IllegalArgumentException e) {
-            return false;                                      // bad number / bad Base64
+            return false;
         }
     }
 
+    //checks if the stored hash should be upgraded
     @Override
     public boolean needsRehash(String stored) {
         if (stored == null) {
@@ -82,6 +76,7 @@ public class Pbkdf2PasswordHasher implements PasswordHasher {
         }
     }
 
+    //derives the hash bytes from password and salt
     private static byte[] derive(String password, byte[] salt, int iterations) {
         PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, HASH_BITS);
         try {

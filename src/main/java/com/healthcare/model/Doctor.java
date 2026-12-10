@@ -7,9 +7,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** A doctor: manages their own schedule and reads / writes records of their own patients. */
 public class Doctor extends User {
-
     private static final Set<Permission> PERMISSIONS = Collections.unmodifiableSet(EnumSet.of(
             Permission.MANAGE_OWN_SCHEDULE, Permission.VIEW_PATIENT_RECORDS,
             Permission.WRITE_PATIENT_RECORDS, Permission.VIEW_OWN_FEEDBACK));

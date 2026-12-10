@@ -1,21 +1,18 @@
 package com.healthcare;
 
 import com.healthcare.dao.AdminAppointmentDAO;
-import com.healthcare.model.UserSession;
 import com.healthcare.service.AdminService;
 import com.healthcare.model.AppointmentRow;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class AdminAppointmentsView extends BaseView {
-
     private final AdminService service = new AdminService();
     private java.util.List<AppointmentRow> initialRows = new java.util.ArrayList<>();
 
@@ -26,16 +23,12 @@ public class AdminAppointmentsView extends BaseView {
 
     @Override
     protected String title() {
-        return "Appointment Management - Online Healthcare";
+        return "MediCare - Appointment Management";
     }
 
+    //builds the admin appointment management screen
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================
-        // TITLE
-        // =========================
-
         Label title = new Label("Appointment Management");
         title.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
 
@@ -45,10 +38,6 @@ public class AdminAppointmentsView extends BaseView {
         subtitle.setStyle("-fx-text-fill: #666666;");
 
         VBox heading = new VBox(5, title, subtitle);
-
-        // =========================
-        // APPOINTMENT TABLE
-        // =========================
 
         TableView<AppointmentRow> table = new TableView<>();
 
@@ -70,20 +59,12 @@ public class AdminAppointmentsView extends BaseView {
 
         table.setPrefHeight(350);
 
-        // =========================
-        // LOAD FROM DATABASE
-        // =========================
-
         table.setItems(FXCollections.observableArrayList(initialRows));
 
         Runnable reload = () -> AsyncRunner.run(
                 service::allAppointments,
                 rows -> table.setItems(FXCollections.observableArrayList(rows)),
                 error -> showAlert(Alert.AlertType.ERROR, "Database error: " + error.getMessage()));
-
-        // =========================
-        // BUTTONS
-        // =========================
 
         Button scheduleButton =
                 new Button("Schedule Appointment");
@@ -115,10 +96,6 @@ public class AdminAppointmentsView extends BaseView {
                 deleteButton
         );
 
-        // =========================
-        // SCHEDULE (admin books for a patient)
-        // =========================
-
         scheduleButton.setOnAction(event -> AsyncRunner.run(
                 () -> new Object[]{service.patients(), service.doctors()},
                 data -> {
@@ -133,12 +110,7 @@ public class AdminAppointmentsView extends BaseView {
                 error -> showAlert(Alert.AlertType.ERROR, "Database error: " + error.getMessage()),
                 scheduleButton));
 
-        // =========================
-        // RESCHEDULE
-        // =========================
-
         rescheduleButton.setOnAction(event -> {
-
             AppointmentRow selected = table.getSelectionModel().getSelectedItem();
 
             if (selected == null) {
@@ -161,7 +133,7 @@ public class AdminAppointmentsView extends BaseView {
 
                 datePicker.setOnAction(e -> refreshSlots(
                         timeBox, selected.getDoctorId(), datePicker, false));
-                // open on the first day that has a free time
+
                 refreshSlots(timeBox, selected.getDoctorId(), datePicker, true);
 
                 GridPane grid = new GridPane();
@@ -202,17 +174,11 @@ public class AdminAppointmentsView extends BaseView {
             }
         });
 
-        // =========================
-        // CONFIRM
-        // =========================
-
         confirmButton.setOnAction(event -> {
-
             AppointmentRow selected =
                     table.getSelectionModel().getSelectedItem();
 
             if (selected == null) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please select an appointment first."
@@ -235,17 +201,11 @@ public class AdminAppointmentsView extends BaseView {
                     confirmButton);
         });
 
-        // =========================
-        // CANCEL
-        // =========================
-
         cancelButton.setOnAction(event -> {
-
             AppointmentRow selected =
                     table.getSelectionModel().getSelectedItem();
 
             if (selected == null) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please select an appointment first."
@@ -268,17 +228,11 @@ public class AdminAppointmentsView extends BaseView {
                     cancelButton);
         });
 
-        // =========================
-        // DELETE
-        // =========================
-
         deleteButton.setOnAction(event -> {
-
             AppointmentRow selected =
                     table.getSelectionModel().getSelectedItem();
 
             if (selected == null) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please select an appointment first."
@@ -302,7 +256,6 @@ public class AdminAppointmentsView extends BaseView {
             );
 
             confirmation.showAndWait().ifPresent(response -> {
-
                 if (response != ButtonType.OK) {
                     return;
                 }
@@ -318,24 +271,15 @@ public class AdminAppointmentsView extends BaseView {
             });
         });
 
-        // =========================
-        // BACK BUTTON
-        // =========================
-
         Button backButton =
                 new Button("← Back to Dashboard");
 
         backButton.setOnAction(event -> {
-
             AdminDashboard dashboard =
                     new AdminDashboard();
 
             dashboard.show(stage);
         });
-
-        // =========================
-        // MAIN CONTENT
-        // =========================
 
         VBox content = new VBox(
                 20,
@@ -358,8 +302,7 @@ public class AdminAppointmentsView extends BaseView {
         return root;
     }
 
-
-    /** Builds the "Schedule Appointment" dialog from data that was already loaded in the background. */
+    //opens the dialog to schedule an appointment for a patient
     private void openScheduleDialog(java.util.List<AdminAppointmentDAO.PatientItem> patients,
                                     java.util.List<com.healthcare.model.DoctorInfo> doctors,
                                     Runnable reload) {
@@ -402,10 +345,9 @@ public class AdminAppointmentsView extends BaseView {
                 TextField reasonField = new TextField();
                 reasonField.setPromptText("Reason for visit");
 
-                // choosing a doctor jumps to the first day that really has free times
                 doctorBox.setOnAction(e -> refreshSlots(
                         timeBox, doctorIds.get(doctorBox.getValue()), datePicker, true));
-                // choosing a date only reloads the times of that day
+
                 datePicker.setOnAction(e -> refreshSlots(
                         timeBox, doctorIds.get(doctorBox.getValue()), datePicker, false));
 
@@ -453,30 +395,22 @@ public class AdminAppointmentsView extends BaseView {
                         error -> showAlert(Alert.AlertType.ERROR, "Database error: " + error.getMessage()));
     }
 
-    // =========================
-    // TIME HELPERS
-    // =========================
-
     private static final java.time.format.DateTimeFormatter TIME_FORMAT =
             java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.ENGLISH);
 
+    //formats a time for the drop-down
     private static String formatTime(java.time.LocalTime t) {
         return t.format(TIME_FORMAT);
     }
 
+    //parses a drop-down time back into a LocalTime
     private static java.time.LocalTime parseTime(String text) {
         return java.time.LocalTime.parse(text, TIME_FORMAT);
     }
 
-    /**
-     * Fills the time box with the free slots of the doctor on the chosen date.
-     * If {@code jumpToNextFreeDay} is true and that day has no free slot (for example it is
-     * already evening, or the doctor does not work that weekday) the date picker is moved to the
-     * next day that has one. The prompt text always says why the box is empty.
-     */
+    //reloads the free time slots for the chosen doctor and date
     private static void refreshSlots(ComboBox<String> timeBox, Integer doctorId,
                                      DatePicker datePicker, boolean jumpToNextFreeDay) {
-
         timeBox.getItems().clear();
         timeBox.setValue(null);
 
@@ -506,7 +440,7 @@ public class AdminAppointmentsView extends BaseView {
             java.util.List<java.time.LocalTime> slots = (java.util.List<java.time.LocalTime>) result[1];
             java.time.LocalDate day = (java.time.LocalDate) result[0];
             if (!day.equals(datePicker.getValue())) {
-                datePicker.setValue(day);          // fires no reload: the value change is ours
+                datePicker.setValue(day);
             }
             timeBox.getItems().clear();
             for (java.time.LocalTime t : slots) {
@@ -518,13 +452,15 @@ public class AdminAppointmentsView extends BaseView {
         }, error -> timeBox.setPromptText("Could not load times: " + error.getMessage()));
     }
 
+    //returns the admin service used by this screen
     private static AdminService service() {
         return new AdminService();
     }
 
-    /** Past days cannot be chosen in a date picker. */
+    //blocks past dates in the date picker
     private static void disablePastDates(DatePicker picker) {
         picker.setDayCellFactory(p -> new DateCell() {
+            //greys out past dates in the date picker
             @Override
             public void updateItem(java.time.LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -536,7 +472,7 @@ public class AdminAppointmentsView extends BaseView {
         });
     }
 
-    /** Slot length in minutes from the admin's System Settings (default 30). */
+    //reads the slot length (minutes) from the system settings
     private static int slotMinutes() {
         try {
             int m = Integer.parseInt(com.healthcare.service.SettingsService
@@ -547,16 +483,12 @@ public class AdminAppointmentsView extends BaseView {
         }
     }
 
-    // =========================
-    // TABLE COLUMN HELPER
-    // =========================
-
+    //creates a table column from a heading, width and text getter
     private TableColumn<AppointmentRow, String> column(
             String heading,
             double width,
             java.util.function.Function<AppointmentRow, String> getter
     ) {
-
         TableColumn<AppointmentRow, String> column =
                 new TableColumn<>(heading);
 
@@ -571,15 +503,11 @@ public class AdminAppointmentsView extends BaseView {
         return column;
     }
 
-    // =========================
-    // ALERT METHOD
-    // =========================
-
+    //shows an alert with the given message
     private void showAlert(
             Alert.AlertType type,
             String message
     ) {
-
         Alert alert = new Alert(type);
 
         alert.setTitle("Appointment Management");

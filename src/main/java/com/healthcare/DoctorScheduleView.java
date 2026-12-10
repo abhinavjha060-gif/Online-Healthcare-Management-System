@@ -1,8 +1,6 @@
 package com.healthcare;
 
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
         import javafx.scene.layout.*;
         import javafx.scene.paint.Color;
@@ -12,11 +10,10 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class DoctorScheduleView extends BaseView {
-
-    /** Loaded in the background before the screen is built; refreshed after every save. */
     private java.util.List<com.healthcare.dao.ScheduleDAO.Slot> weekly = new java.util.ArrayList<>();
     private java.util.List<com.healthcare.model.PatientAppointment> myAppointments = new java.util.ArrayList<>();
 
+    //loads the weekly schedule before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> {
@@ -31,16 +28,12 @@ public class DoctorScheduleView extends BaseView {
 
     @Override
     protected String title() {
-        return "Doctor Schedule - Online Healthcare";
+        return "MediCare - Doctor Schedule";
     }
 
+    //builds the schedule screen
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================
-        // TITLE
-        // =========================
-
         Label title = new Label("Doctor Schedule");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 26));
         title.setTextFill(Color.web("#1E3A5F"));
@@ -49,10 +42,6 @@ public class DoctorScheduleView extends BaseView {
                 "Manage your available days and consultation timings."
         );
         subtitle.setTextFill(Color.web("#607D8B"));
-
-        // =========================
-        // DAY
-        // =========================
 
         Label dayLabel = new Label("Select Day");
         dayLabel.setFont(
@@ -73,10 +62,6 @@ public class DoctorScheduleView extends BaseView {
         dayBox.setPromptText("Choose a day");
         dayBox.setMaxWidth(Double.MAX_VALUE);
         dayBox.setPrefHeight(40);
-
-        // =========================
-        // START TIME
-        // =========================
 
         Label startLabel = new Label("Start Time");
         startLabel.setFont(
@@ -99,10 +84,6 @@ public class DoctorScheduleView extends BaseView {
         startTimeBox.setMaxWidth(Double.MAX_VALUE);
         startTimeBox.setPrefHeight(40);
 
-        // =========================
-        // END TIME
-        // =========================
-
         Label endLabel = new Label("End Time");
         endLabel.setFont(
                 Font.font("Arial", FontWeight.BOLD, 13)
@@ -124,10 +105,6 @@ public class DoctorScheduleView extends BaseView {
         endTimeBox.setMaxWidth(Double.MAX_VALUE);
         endTimeBox.setPrefHeight(40);
 
-        // =========================
-        // STATUS
-        // =========================
-
         Label statusLabel = new Label("Schedule Status");
         statusLabel.setFont(
                 Font.font("Arial", FontWeight.BOLD, 13)
@@ -138,10 +115,6 @@ public class DoctorScheduleView extends BaseView {
         );
 
         availableBox.setSelected(true);
-
-        // =========================
-        // SAVE BUTTON
-        // =========================
 
         Button saveButton = new Button("SAVE SCHEDULE");
 
@@ -157,19 +130,11 @@ public class DoctorScheduleView extends BaseView {
                         "-fx-cursor: hand;"
         );
 
-        // =========================
-        // MESSAGE
-        // =========================
-
         Label message = new Label();
 
         message.setFont(
                 Font.font("Arial", FontWeight.BOLD, 13)
         );
-
-        // =========================
-        // CURRENT WEEKLY SCHEDULE (from the database)
-        // =========================
 
         Label weekTitle = new Label("Your current weekly schedule");
         weekTitle.setFont(Font.font("Arial", FontWeight.BOLD, 13));
@@ -178,9 +143,7 @@ public class DoctorScheduleView extends BaseView {
         weekText.setTextFill(Color.web("#607D8B"));
         weekText.setWrapText(true);
 
-        // picking a day shows what is already saved for it
         dayBox.valueProperty().addListener((obs, oldDay, newDay) -> {
-
             availableBox.setSelected(false);
             startTimeBox.setValue(null);
             endTimeBox.setValue(null);
@@ -190,7 +153,6 @@ public class DoctorScheduleView extends BaseView {
             }
 
             for (com.healthcare.dao.ScheduleDAO.Slot slot : weekly) {
-
                 if (slot.day.equals(newDay)) {
                     String from = com.healthcare.service.ScheduleService.format(slot.start);
                     String to = com.healthcare.service.ScheduleService.format(slot.end);
@@ -203,12 +165,7 @@ public class DoctorScheduleView extends BaseView {
             }
         });
 
-        // =========================
-        // SAVE ACTION
-        // =========================
-
         saveButton.setOnAction(event -> {
-
             String day = dayBox.getValue();
             String startTime = startTimeBox.getValue();
             String endTime = endTimeBox.getValue();
@@ -216,7 +173,6 @@ public class DoctorScheduleView extends BaseView {
 
             if (day == null
                     || (available && (startTime == null || endTime == null))) {
-
                 message.setText(
                         "Please complete all schedule details."
                 );
@@ -230,7 +186,7 @@ public class DoctorScheduleView extends BaseView {
             AsyncRunner.run(() -> {
                 String problem = scheduleService.save(doctorId, day, startTime, endTime, available);
                 if (problem == null) {
-                    weekly = scheduleService.weeklySchedule(doctorId);   // fresh copy for the screen
+                    weekly = scheduleService.weeklySchedule(doctorId);
                 }
                 return problem;
             }, problem -> {
@@ -249,10 +205,6 @@ public class DoctorScheduleView extends BaseView {
                 message.setTextFill(Color.RED);
             }, saveButton);
         });
-
-        // =========================
-        // CALENDAR VIEW OF APPOINTMENTS
-        // =========================
 
         Label calendarTitle = new Label("Appointment calendar");
         calendarTitle.setFont(Font.font("Arial", FontWeight.BOLD, 13));
@@ -273,8 +225,8 @@ public class DoctorScheduleView extends BaseView {
         calendar.setPromptText("Choose a date");
         calendar.setMaxWidth(Double.MAX_VALUE);
 
-        // days that have appointments are highlighted
         calendar.setDayCellFactory(picker -> new DateCell() {
+            //greys out past dates in the date picker
             @Override
             public void updateItem(java.time.LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -310,24 +262,15 @@ public class DoctorScheduleView extends BaseView {
             dayAppointments.setText(sb.toString().trim());
         });
 
-        // =========================
-        // BACK BUTTON
-        // =========================
-
         Button backButton =
                 new Button("← Back to Dashboard");
 
         backButton.setOnAction(event -> {
-
             DoctorDashboard dashboard =
                     new DoctorDashboard();
 
             dashboard.show(stage);
         });
-
-        // =========================
-        // FORM
-        // =========================
 
         VBox form = new VBox(10);
 
@@ -354,10 +297,6 @@ public class DoctorScheduleView extends BaseView {
                 backButton
         );
 
-        // =========================
-        // CARD
-        // =========================
-
         VBox card = new VBox(20);
 
         card.setPadding(new Insets(30));
@@ -377,10 +316,6 @@ public class DoctorScheduleView extends BaseView {
                 form
         );
 
-        // =========================
-        // ROOT
-        // =========================
-
         StackPane root = new StackPane();
 
         root.setPadding(new Insets(30));
@@ -394,14 +329,10 @@ public class DoctorScheduleView extends BaseView {
         scroll.setStyle("-fx-background-color: transparent;");
         root.getChildren().add(scroll);
 
-        // =========================
-        // SCENE
-        // =========================
-
         return root;
     }
 
-    /** One line per working day, e.g. "Monday: 09:00 AM - 05:00 PM". */
+    //returns the weekly schedule as plain text
     private String weeklyText() {
         StringBuilder sb = new StringBuilder();
 

@@ -9,13 +9,12 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Who may read clinical data, and that every refusal is written to audit_log. */
 class AuthorizationTest extends DbTestBase {
-
     private final MedicalRecordDAO records = new MedicalRecordDAO();
     private final PatientHealthDAO health = new PatientHealthDAO();
     private final PatientProfileDAO profiles = new PatientProfileDAO();
 
+    //a patient can read and decrypt their own records
     @Test
     void patientReadsOwnRecordsDecrypted() throws Exception {
         List<MedicalRecordDAO.RecordItem> list = records.getForPatient(PATIENT_5, 5);
@@ -24,6 +23,7 @@ class AuthorizationTest extends DbTestBase {
         assertTrue(auditCount("RECORD_READ", 5) >= 1);
     }
 
+    //clinical text is encrypted in the database
     @Test
     void clinicalTextIsStoredEncrypted() throws Exception {
         String raw = queryString("SELECT diagnosis FROM medical_records WHERE patient_id = 5 LIMIT 1");
@@ -32,6 +32,7 @@ class AuthorizationTest extends DbTestBase {
         assertFalse(raw.contains("fever"));
     }
 
+    //a patient cannot read another patient's records
     @Test
     void patientCannotReadAnotherPatientsRecords() throws Exception {
         int before = auditCount("ACCESS_DENIED", 6);
@@ -41,16 +42,18 @@ class AuthorizationTest extends DbTestBase {
         assertEquals(before + 3, auditCount("ACCESS_DENIED", 6));
     }
 
+    //a doctor with no appointment is denied
     @Test
     void doctorWithoutAppointmentIsDenied() throws Exception {
         int before = auditCount("ACCESS_DENIED", 4);
-        // doctor 4 has no appointment with patient 5
+
         assertThrows(AccessDeniedException.class, () -> records.getForPatient(DOCTOR_4, 5));
         assertThrows(AccessDeniedException.class,
                 () -> records.addRecord(DOCTOR_4, 5, "x", "y", "z"));
         assertEquals(before + 2, auditCount("ACCESS_DENIED", 4));
     }
 
+    //a doctor with an appointment can read and write
     @Test
     void doctorWithAppointmentMayReadAndWrite() throws Exception {
         assertFalse(records.getForPatient(DOCTOR_2, 5).isEmpty());
@@ -60,6 +63,7 @@ class AuthorizationTest extends DbTestBase {
         assertTrue(auditCount("RECORD_WRITE", 2) >= 1);
     }
 
+    //a cancelled appointment gives no access
     @Test
     void cancelledAppointmentDoesNotGiveAccess() throws Exception {
         exec("INSERT INTO appointments (patient_id, doctor_id, appointment_date, appointment_time, reason, status) "
@@ -67,6 +71,7 @@ class AuthorizationTest extends DbTestBase {
         assertThrows(AccessDeniedException.class, () -> records.getForPatient(DOCTOR_4, 7));
     }
 
+    //the doctor's patient list only has patients with an active appointment
     @Test
     void doctorsPatientListOnlyHasPatientsWithALiveAppointment() throws Exception {
         List<MedicalRecordDAO.PatientSummary> mine = records.getPatientsOfDoctor(DOCTOR_2);
@@ -75,6 +80,7 @@ class AuthorizationTest extends DbTestBase {
         assertThrows(AccessDeniedException.class, () -> records.getPatientsOfDoctor(ADMIN));
     }
 
+    //an admin cannot see clinical content
     @Test
     void adminIsDeniedAllClinicalContent() throws Exception {
         int before = auditCount("ACCESS_DENIED", 1);
@@ -85,6 +91,7 @@ class AuthorizationTest extends DbTestBase {
         assertEquals(before + 4, auditCount("ACCESS_DENIED", 1));
     }
 
+    //health notes are saved encrypted and read back
     @Test
     void healthNotesRoundTripAndAreEncrypted() throws Exception {
         health.save(PATIENT_6, 6, Map.of(PatientHealthDAO.EMERGENCY_NAME, "Sunita Singh"));
@@ -94,6 +101,7 @@ class AuthorizationTest extends DbTestBase {
         assertNotEquals("Sunita Singh", raw);
     }
 
+    //a patient cannot write medical records
     @Test
     void patientMayNotWriteMedicalRecords() {
         assertThrows(AccessDeniedException.class, () -> records.addRecord(PATIENT_5, 5, "self", "", ""));

@@ -5,9 +5,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** One appointment as the ADMIN sees it (patient + doctor names). */
 public class AppointmentRow {
-
     private final int appointmentId;
     private final int doctorId;
     private final String patientName;

@@ -10,31 +10,19 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/**
- * The one place that decides who may touch a patient's clinical data.
- * <ul>
- *   <li><b>Patient</b>: only their own data</li>
- *   <li><b>Doctor</b>: only patients who have a non-cancelled appointment with that doctor</li>
- *   <li><b>Admin</b>: no clinical content at all</li>
- * </ul>
- * Every refusal is written to audit_log and reported as {@link AccessDeniedException}.
- */
 final class ClinicalAccess {
-
-    /** What the caller wants to do. */
     enum Mode {
-        READ,            // medical records, health notes, profile
-        WRITE_RECORD,    // create / change a medical record (doctors only)
-        WRITE_HEALTH,    // change the health notes (the patient themself, or their doctor)
-        WRITE_PROFILE    // change the personal profile (the patient themself only)
+        READ,
+        WRITE_RECORD,
+        WRITE_HEALTH,
+        WRITE_PROFILE
     }
 
     private ClinicalAccess() { }
 
-    /** @throws AccessDeniedException after writing the denial to audit_log */
+    //throws and logs the denial if the user may not access the patient's data
     static void require(BaseDAO dao, User actor, int patientId, Mode mode, String what)
             throws AccessDeniedException, DataAccessException {
-
         String reason = denialReason(dao, actor, patientId, mode);
         if (reason == null) {
             return;
@@ -44,9 +32,9 @@ final class ClinicalAccess {
         throw new AccessDeniedException("You are not allowed to access this patient's data.");
     }
 
+    //returns why access is denied, or null if it is allowed
     private static String denialReason(BaseDAO dao, User actor, int patientId, Mode mode)
             throws DataAccessException {
-
         if (actor == null) {
             return "no logged-in user";
         }
@@ -87,6 +75,7 @@ final class ClinicalAccess {
         return actor.getRole() + " " + actor.getUserId() + " has no right to patient " + patientId;
     }
 
+    //checks if the doctor has a non-cancelled appointment with the patient
     private static boolean hasAppointment(BaseDAO dao, User doctor, int patientId) throws DataAccessException {
         try (Connection con = dao.open();
              PreparedStatement ps = con.prepareStatement(

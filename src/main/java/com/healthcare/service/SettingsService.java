@@ -7,34 +7,22 @@ import javafx.application.Platform;
 
 import java.util.Map;
 
-/**
- * System settings, cached in memory.
- * <p>Thread-safety (why it is written this way):
- * <ul>
- *   <li>{@code cache} is only read or replaced inside <code>synchronized</code> methods, so two
- *       threads (UI thread and pool threads) never see a half-built map; the map is never
- *       modified after it is stored, only replaced as a whole.</li>
- *   <li>{@code get()} must never block the UI: on the FX thread it returns the cached values or
- *       the defaults and never opens a connection. The first real load happens in
- *       {@link #preload()} (called on a background thread after login).</li>
- * </ul>
- */
 public final class SettingsService {
-
     private static final SettingsDAO DAO = new SettingsDAO();
-    private static Map<String, String> cache;        // guarded by "this class" lock
+    private static Map<String, String> cache;
 
     private SettingsService() { }
 
-    /** Loads the table now (call from a background thread). */
+    //loads the settings into the cache
     public static synchronized void preload() throws DataAccessException {
         cache = DAO.loadAll();
     }
 
+    //returns the cached settings, or the defaults on the UI thread
     private static synchronized Map<String, String> settings() {
         if (cache == null) {
             if (Platform.isFxApplicationThread()) {
-                return SettingsDAO.defaults();          // never hit the database on the UI thread
+                return SettingsDAO.defaults();
             }
             try {
                 cache = DAO.loadAll();
@@ -46,16 +34,18 @@ public final class SettingsService {
         return cache;
     }
 
-    /** Re-reads the table on the next access. */
+    //clears the cache so the next read reloads
     public static synchronized void reload() {
         cache = null;
     }
 
+    //saves the settings and clears the cache
     public static synchronized void save(Map<String, String> values) throws DataAccessException {
         DAO.saveAll(values);
         cache = null;
     }
 
+    //returns one setting value
     public static String get(String key) {
         return settings().getOrDefault(key, SettingsDAO.defaults().get(key));
     }

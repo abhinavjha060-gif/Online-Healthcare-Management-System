@@ -14,11 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// Builds everything the doctor's home screen shows from the doctor's appointments. One database call, all the counting is done here (business logic, not UI).
-
 public class DoctorDashboardService {
-
-    // Ready-to-display numbers and lists.  
     public static class Summary {
         public String specialization = "";
         public int totalPatients;
@@ -29,14 +25,14 @@ public class DoctorDashboardService {
         public int completedToday;
         public int confirmedWaitingToday;
         public int tomorrowCount;
-        public boolean workingToday;                                  // has working hours today
-        public boolean available = true;                              // doctor's own on/off switch
-        public List<PatientAppointment> today = new ArrayList<>();   // not cancelled, by time
-        public List<PatientAppointment> queue = new ArrayList<>();   // today, Confirmed, still waiting
+        public boolean workingToday;
+        public boolean available = true;
+        public List<PatientAppointment> today = new ArrayList<>();
+        public List<PatientAppointment> queue = new ArrayList<>();
     }
 
+    //loads everything the doctor dashboard shows
     public Summary load(int doctorId) throws DataAccessException {
-
         Summary s = new Summary();
         s.specialization = new DoctorDAO().getSpecialization(doctorId);
 
@@ -46,8 +42,6 @@ public class DoctorDashboardService {
         LocalDate monthStart = today.withDayOfMonth(1);
         LocalDate tomorrow = today.plusDays(1);
 
-        // total patients = different patients who ever booked this doctor;
-        // new this month = patients whose FIRST booking is in this month
         Map<Integer, LocalDate> firstVisit = new HashMap<>();
         Set<Integer> patients = new HashSet<>();
 

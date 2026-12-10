@@ -4,7 +4,6 @@ import com.healthcare.model.UserSession;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -15,11 +14,6 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class DoctorDashboard extends BaseView {
-
-    // =========================================================
-    // COLORS
-    // =========================================================
-
     private final String NAVY = "#12355B";
     private final String BLUE = "#1976D2";
     private final String LIGHT_BLUE = "#EAF4FB";
@@ -31,15 +25,10 @@ public class DoctorDashboard extends BaseView {
     private final String ORANGE = "#F59E0B";
     private final String RED = "#DC2626";
 
-
-    // =========================================================
-    // SHOW DASHBOARD
-    // =========================================================
-
     private com.healthcare.service.DoctorDashboardService.Summary loadedSummary =
             new com.healthcare.service.DoctorDashboardService.Summary();
 
-    /** The numbers shown on this screen are counted in the background before the screen is built. */
+    //loads the dashboard numbers before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> loadedSummary = new com.healthcare.service.DoctorDashboardService()
@@ -48,22 +37,17 @@ public class DoctorDashboard extends BaseView {
 
     @Override
     protected String title() {
-        return "Doctor Portal - MediCare";
+        return "MediCare - Doctor Dashboard";
     }
 
+    //builds the doctor dashboard
     @Override
     protected Parent build(Stage stage) {
-
-        // ---- real data from the database ----
         com.healthcare.service.DoctorDashboardService.Summary summary = loadedSummary;
 
         String specialityText =
                 (summary.specialization == null || summary.specialization.isEmpty())
                         ? "Doctor" : summary.specialization;
-
-        // =====================================================
-        // TOP HEADER
-        // =====================================================
 
         HBox header = new HBox(20);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -74,7 +58,6 @@ public class DoctorDashboard extends BaseView {
                         "-fx-border-width: 0 0 1 0;"
         );
 
-        // Logo
         StackPane logoBox = new StackPane();
 
         Circle logoCircle = new Circle(23);
@@ -101,7 +84,6 @@ public class DoctorDashboard extends BaseView {
         HBox branding = new HBox(10, logoBox, brandBox);
         branding.setAlignment(Pos.CENTER_LEFT);
 
-        // Search
         TextField searchField = new TextField();
         searchField.setPromptText("Search patients, appointments...");
         searchField.setPrefWidth(300);
@@ -119,7 +101,6 @@ public class DoctorDashboard extends BaseView {
         Region headerSpacer = new Region();
         HBox.setHgrow(headerSpacer, Priority.ALWAYS);
 
-        // Notification
         Button notificationButton = new Button("🔔");
         notificationButton.setPrefSize(42, 38);
 
@@ -132,7 +113,6 @@ public class DoctorDashboard extends BaseView {
                         "-fx-cursor: hand;"
         );
 
-        // Doctor profile
         StackPane doctorAvatar = new StackPane();
 
         Circle avatarCircle = new Circle(20);
@@ -165,11 +145,6 @@ public class DoctorDashboard extends BaseView {
                 doctorInfo
         );
 
-
-        // =====================================================
-        // SIDEBAR
-        // =====================================================
-
         VBox sidebar = new VBox(8);
         sidebar.setPrefWidth(245);
         sidebar.setPadding(new Insets(25, 15, 20, 15));
@@ -183,7 +158,6 @@ public class DoctorDashboard extends BaseView {
         menuLabel.setTextFill(Color.web("#8FB1D1"));
         menuLabel.setPadding(new Insets(0, 0, 8, 12));
 
-        // Buttons
         Button dashboardButton =
                 createSidebarButton("▣   Dashboard", true);
 
@@ -216,7 +190,6 @@ public class DoctorDashboard extends BaseView {
         Region sideSpacer = new Region();
         VBox.setVgrow(sideSpacer, Priority.ALWAYS);
 
-        // Online status
         HBox onlineBox = new HBox(8);
         onlineBox.setAlignment(Pos.CENTER_LEFT);
         onlineBox.setPadding(new Insets(10, 12, 10, 12));
@@ -249,28 +222,18 @@ public class DoctorDashboard extends BaseView {
                 logoutButton
         );
 
-
-        // =====================================================
-        // MAIN CONTENT
-        // =====================================================
-
         VBox mainContent = new VBox(22);
         mainContent.setPadding(new Insets(28));
         mainContent.setStyle(
                 "-fx-background-color: " + BG + ";"
         );
 
-
-        // =====================================================
-        // WELCOME SECTION
-        // =====================================================
-
         HBox welcomeSection = new HBox();
 
         VBox welcomeText = new VBox(5);
 
         Label welcomeTitle =
-                new Label(greeting() + ", " + UserSession.getFullName() + " 👋");
+                new Label(greeting() + ", " + UserSession.getFullName());
 
         welcomeTitle.setFont(
                 Font.font("Segoe UI", FontWeight.BOLD, 27)
@@ -318,14 +281,12 @@ public class DoctorDashboard extends BaseView {
 
         status.setTextFill(Color.web(summary.workingToday ? GREEN : MUTED));
 
-        // ---- the doctor's own "available for consultation" switch ----
         ToggleButton availabilityToggle = new ToggleButton();
         availabilityToggle.setSelected(summary.available);
         availabilityToggle.setPrefHeight(30);
         availabilityToggle.setCursor(javafx.scene.Cursor.HAND);
 
         Runnable refreshAvailability = () -> {
-
             boolean on = availabilityToggle.isSelected();
 
             availabilityToggle.setText(on
@@ -360,7 +321,6 @@ public class DoctorDashboard extends BaseView {
         };
 
         availabilityToggle.setOnAction(event -> {
-
             boolean wanted = availabilityToggle.isSelected();
 
             AsyncRunner.runJob(
@@ -368,7 +328,7 @@ public class DoctorDashboard extends BaseView {
                             .setAvailable(UserSession.getUserId(), wanted),
                     refreshAvailability,
                     ex -> {
-                        availabilityToggle.setSelected(!wanted);          // keep the old state
+                        availabilityToggle.setSelected(!wanted);
 
                         Alert error = new Alert(Alert.AlertType.ERROR);
                         error.setTitle("Availability");
@@ -393,11 +353,6 @@ public class DoctorDashboard extends BaseView {
                 welcomeSpacer,
                 statusBox
         );
-
-
-        // =====================================================
-        // STAT CARDS
-        // =====================================================
 
         HBox statsRow = new HBox(15);
 
@@ -442,11 +397,6 @@ public class DoctorDashboard extends BaseView {
                 completedStat
         );
 
-
-        // =====================================================
-        // SECTION TITLE
-        // =====================================================
-
         Label scheduleTitle =
                 new Label("Today's Clinical Schedule");
 
@@ -455,11 +405,6 @@ public class DoctorDashboard extends BaseView {
         );
 
         scheduleTitle.setTextFill(Color.web(TEXT));
-
-
-        // =====================================================
-        // TODAY'S SCHEDULE TABLE
-        // =====================================================
 
         TableView<AppointmentData> scheduleTable =
                 new TableView<>();
@@ -533,17 +478,7 @@ public class DoctorDashboard extends BaseView {
 
         scheduleTable.setPlaceholder(new Label("No appointments scheduled for today."));
 
-
-        // =====================================================
-        // LOWER SECTION
-        // =====================================================
-
         HBox lowerSection = new HBox(20);
-
-
-        // =====================================================
-        // PATIENT QUEUE
-        // =====================================================
 
         VBox queueCard =
                 createWhiteCard();
@@ -607,11 +542,6 @@ public class DoctorDashboard extends BaseView {
                 viewQueue
         );
 
-
-        // =====================================================
-        // ALERTS CARD
-        // =====================================================
-
         VBox alertsCard =
                 createWhiteCard();
 
@@ -670,11 +600,6 @@ public class DoctorDashboard extends BaseView {
                 alertsCard
         );
 
-
-        // =====================================================
-        // QUICK ACTIONS
-        // =====================================================
-
         Label quickTitle =
                 new Label("Quick Clinical Actions");
 
@@ -721,11 +646,6 @@ public class DoctorDashboard extends BaseView {
                 feedback
         );
 
-
-        // =====================================================
-        // ADD EVERYTHING
-        // =====================================================
-
         mainContent.getChildren().addAll(
                 welcomeSection,
                 statsRow,
@@ -735,11 +655,6 @@ public class DoctorDashboard extends BaseView {
                 quickTitle,
                 quickActions
         );
-
-
-        // =====================================================
-        // SCROLL PANE
-        // =====================================================
 
         ScrollPane scrollPane =
                 new ScrollPane(mainContent);
@@ -754,96 +669,67 @@ public class DoctorDashboard extends BaseView {
                         "-fx-border-color: transparent;"
         );
 
-
-        // =====================================================
-        // BUTTON ACTIONS
-        // =====================================================
-
         scheduleButton.setOnAction(event -> {
-
             DoctorScheduleView scheduleView =
                     new DoctorScheduleView();
 
             scheduleView.show(stage);
         });
 
-
         appointmentsButton.setOnAction(event -> {
-
             DoctorAppointmentsView appointmentsView =
                     new DoctorAppointmentsView();
 
             appointmentsView.show(stage);
         });
 
-
         patientRecordsButton.setOnAction(event -> {
-
             DoctorPatientRecordsView recordsView =
                     new DoctorPatientRecordsView();
 
             recordsView.show(stage);
         });
 
-
         feedbackButton.setOnAction(event -> {
-
             DoctorFeedbackView feedbackView =
                     new DoctorFeedbackView();
 
             feedbackView.show(stage);
         });
 
-
-        // Quick action buttons
-
         viewAppointments.setOnAction(event -> {
-
             DoctorAppointmentsView appointmentsView =
                     new DoctorAppointmentsView();
 
             appointmentsView.show(stage);
         });
-
 
         viewQueue.setOnAction(event ->
                 new DoctorAppointmentsView().show(stage)
         );
 
-
         viewPatients.setOnAction(event -> {
-
             DoctorPatientRecordsView recordsView =
                     new DoctorPatientRecordsView();
 
             recordsView.show(stage);
         });
 
-
         manageSchedule.setOnAction(event -> {
-
             DoctorScheduleView scheduleView =
                     new DoctorScheduleView();
 
             scheduleView.show(stage);
         });
 
-
         feedback.setOnAction(event -> {
-
             DoctorFeedbackView feedbackView =
                     new DoctorFeedbackView();
 
             feedbackView.show(stage);
         });
 
-
-        // =====================================================
-        // NOTIFICATION
-        // =====================================================
-
         notificationButton.setOnAction(event -> {
-
             Alert alert =
                     new Alert(Alert.AlertType.INFORMATION);
 
@@ -851,21 +737,15 @@ public class DoctorDashboard extends BaseView {
             alert.setHeaderText("Doctor Notifications");
 
             alert.setContentText(
-                    "• 3 appointment requests are pending.\n\n" +
-                            "• Rahul Sharma's medical record requires an update.\n\n" +
-                            "• You have 5 completed consultations today."
+                    summary.pendingAll + " appointment request(s) waiting for confirmation.\n\n" +
+                            summary.todayTotal + " appointment(s) today, " + summary.completedToday + " completed.\n\n" +
+                            summary.tomorrowCount + " appointment(s) tomorrow."
             );
 
             alert.showAndWait();
         });
 
-
-        // =====================================================
-        // LOGOUT
-        // =====================================================
-
         logoutButton.setOnAction(event -> {
-
             Alert confirm =
                     new Alert(
                             Alert.AlertType.CONFIRMATION,
@@ -878,35 +758,20 @@ public class DoctorDashboard extends BaseView {
             confirm.setHeaderText("Doctor Logout");
 
             confirm.showAndWait().ifPresent(response -> {
-
                 if (response == ButtonType.YES) {
-
                     UserSession.clear();
                     new LoginView().show(stage);
                 }
             });
         });
 
-
-        // =====================================================
-        // OTHER TOOLS
-        // =====================================================
-
-        // Clinical notes are written in the patient's medical record
-        // (diagnosis, prescription, notes), so this opens the record editor.
         clinicalNotes.setOnAction(event ->
                 new DoctorPatientRecordsView().show(stage)
         );
 
-
         reportsButton.setOnAction(event ->
                 new DoctorReportsView().show(stage)
         );
-
-
-        // =====================================================
-        // ROOT
-        // =====================================================
 
         BorderPane root =
                 new BorderPane();
@@ -919,24 +784,14 @@ public class DoctorDashboard extends BaseView {
                 "-fx-background-color: " + BG + ";"
         );
 
-
-        // =====================================================
-        // SCENE
-        // =====================================================
-
         return root;
     }
 
-
-    // =========================================================
-    // SIDEBAR BUTTON
-    // =========================================================
-
+    //creates a sidebar button
     private Button createSidebarButton(
             String text,
             boolean active
     ) {
-
         Button button =
                 new Button(text);
 
@@ -950,7 +805,6 @@ public class DoctorDashboard extends BaseView {
         );
 
         if (active) {
-
             button.setStyle(
                     "-fx-background-color: #1E5A8A;" +
                             "-fx-text-fill: white;" +
@@ -959,9 +813,7 @@ public class DoctorDashboard extends BaseView {
                             "-fx-font-weight: bold;" +
                             "-fx-cursor: hand;"
             );
-
         } else {
-
             button.setStyle(
                     "-fx-background-color: transparent;" +
                             "-fx-text-fill: #D9E8F5;" +
@@ -974,11 +826,7 @@ public class DoctorDashboard extends BaseView {
         return button;
     }
 
-
-    // =========================================================
-    // STAT CARD
-    // =========================================================
-
+    //creates one statistic card
     private VBox createStatCard(
             String title,
             String value,
@@ -986,7 +834,6 @@ public class DoctorDashboard extends BaseView {
             String icon,
             String iconColor
     ) {
-
         VBox card =
                 new VBox(8);
 
@@ -1086,13 +933,8 @@ public class DoctorDashboard extends BaseView {
         return card;
     }
 
-
-    // =========================================================
-    // WHITE CARD
-    // =========================================================
-
+    //creates an empty white card container
     private VBox createWhiteCard() {
-
         VBox card =
                 new VBox(10);
 
@@ -1110,18 +952,13 @@ public class DoctorDashboard extends BaseView {
         return card;
     }
 
-
-    // =========================================================
-    // PATIENT QUEUE
-    // =========================================================
-
+    //creates one row of the patient queue
     private HBox createPatientQueue(
             String initial,
             String name,
             String consultation,
             String status
     ) {
-
         HBox row =
                 new HBox(12);
 
@@ -1232,18 +1069,13 @@ public class DoctorDashboard extends BaseView {
         return row;
     }
 
-
-    // =========================================================
-    // ALERT
-    // =========================================================
-
+    //creates one alert row
     private HBox createAlert(
             String icon,
             String title,
             String description,
             String color
     ) {
-
         HBox row =
                 new HBox(12);
 
@@ -1321,17 +1153,12 @@ public class DoctorDashboard extends BaseView {
         return row;
     }
 
-
-    // =========================================================
-    // QUICK ACTION
-    // =========================================================
-
+    //creates one quick action button
     private Button createQuickAction(
             String icon,
             String title,
             String description
     ) {
-
         Button button =
                 new Button();
 
@@ -1410,16 +1237,7 @@ public class DoctorDashboard extends BaseView {
         return button;
     }
 
-
-    // =========================================================
-    // APPOINTMENT DATA
-    // =========================================================
-
-    // =========================================================
-    // DATA / HELPERS
-    // =========================================================
-
-
+    //returns good morning, afternoon or evening depending on the time
     private String greeting() {
         int hour = java.time.LocalTime.now().getHour();
         if (hour < 12) {
@@ -1429,7 +1247,6 @@ public class DoctorDashboard extends BaseView {
     }
 
     private static class AppointmentData {
-
         javafx.beans.property.SimpleStringProperty time;
         javafx.beans.property.SimpleStringProperty patient;
         javafx.beans.property.SimpleStringProperty type;
@@ -1443,7 +1260,6 @@ public class DoctorDashboard extends BaseView {
                 String status,
                 String action
         ) {
-
             this.time =
                     new javafx.beans.property.SimpleStringProperty(time);
 

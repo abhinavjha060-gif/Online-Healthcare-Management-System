@@ -10,10 +10,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** DAO for `doctor_schedules` - the doctor's weekly working hours. */
 public class ScheduleDAO extends BaseDAO {
-
-    /** One working block, e.g. Monday 09:00-17:00. */
     public static class Slot {
         public final String day;
         public final LocalTime start;
@@ -26,7 +23,7 @@ public class ScheduleDAO extends BaseDAO {
         }
     }
 
-    /** The doctor's whole week, in Monday..Sunday order. */
+    //returns the doctor's weekly schedule
     public List<Slot> getForDoctor(int doctorId) throws DataAccessException {
         String sql = "SELECT day_of_week, start_time, end_time FROM doctor_schedules WHERE doctor_id = ? "
                 + "ORDER BY FIELD(day_of_week, 'Monday','Tuesday','Wednesday',"
@@ -46,7 +43,7 @@ public class ScheduleDAO extends BaseDAO {
         });
     }
 
-    /** Sets the working hours of ONE day: old rows removed, new block inserted - one transaction. */
+    //saves the working hours of one day
     public void saveDay(int doctorId, String day, LocalTime start, LocalTime end) throws DataAccessException {
         inTransaction(con -> {
             deleteDay(con, doctorId, day);
@@ -63,7 +60,7 @@ public class ScheduleDAO extends BaseDAO {
         });
     }
 
-    /** "Not available" on that day: removes the day's working hours. */
+    //removes the working hours of one day
     public void clearDay(int doctorId, String day) throws DataAccessException {
         execute(con -> {
             deleteDay(con, doctorId, day);
@@ -71,6 +68,7 @@ public class ScheduleDAO extends BaseDAO {
         });
     }
 
+    //deletes the rows of one day
     private void deleteDay(Connection con, int doctorId, String day) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "DELETE FROM doctor_schedules WHERE doctor_id = ? AND day_of_week = ?")) {

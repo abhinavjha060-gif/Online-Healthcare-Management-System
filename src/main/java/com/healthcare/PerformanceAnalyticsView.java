@@ -1,19 +1,18 @@
 package com.healthcare;
 
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class PerformanceAnalyticsView extends BaseView {
-
     private int[] totals = {0, 0, 0, 0};
     private java.util.Map<com.healthcare.model.AppointmentStatus, Integer> statusCounts =
             new java.util.EnumMap<>(com.healthcare.model.AppointmentStatus.class);
     private java.util.List<com.healthcare.dao.AnalyticsDAO.DoctorStat> doctorStats = new java.util.ArrayList<>();
 
+    //loads the analytics numbers before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> {
@@ -26,16 +25,12 @@ public class PerformanceAnalyticsView extends BaseView {
 
     @Override
     protected String title() {
-        return "Performance Analytics - Online Healthcare";
+        return "MediCare - Performance Analytics";
     }
 
+    //builds the performance analytics screen
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================
-        // TITLE
-        // =========================
-
         Label title = new Label("Performance Analytics");
         title.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
 
@@ -46,11 +41,6 @@ public class PerformanceAnalyticsView extends BaseView {
 
         VBox heading = new VBox(5, title, subtitle);
 
-        // =========================
-        // STATISTICS
-        // =========================
-
-        // numbers come from the database (COUNT queries)
         int[] totals = loadTotals();
 
         Label totalUsers = createValue(String.valueOf(totals[0]));
@@ -86,10 +76,6 @@ public class PerformanceAnalyticsView extends BaseView {
                 appointmentsCard
         );
 
-        // =========================
-        // APPOINTMENT STATISTICS
-        // =========================
-
         Label appointmentTitle =
                 new Label("Appointment Statistics");
 
@@ -97,14 +83,12 @@ public class PerformanceAnalyticsView extends BaseView {
                 "-fx-font-size: 20px; -fx-font-weight: bold;"
         );
 
-        // one bar per status, from: SELECT status, COUNT(*) ... GROUP BY status
         java.util.Map<com.healthcare.model.AppointmentStatus, Integer> statusCounts = loadStatusCounts();
 
         VBox appointmentStats = new VBox(10);
 
         for (String status : new String[]{
                 "Pending", "Confirmed", "Completed", "Cancelled"}) {
-
             int count = statusCounts.getOrDefault(com.healthcare.model.AppointmentStatus.fromLabel(status), 0);
 
             double ratio = totals[3] == 0
@@ -125,7 +109,6 @@ public class PerformanceAnalyticsView extends BaseView {
             );
         }
 
-        // bar graph of the same numbers
         javafx.scene.chart.CategoryAxis xAxis = new javafx.scene.chart.CategoryAxis();
         javafx.scene.chart.NumberAxis yAxis = new javafx.scene.chart.NumberAxis();
         yAxis.setLabel("Appointments");
@@ -148,10 +131,6 @@ public class PerformanceAnalyticsView extends BaseView {
         }
         statusChart.getData().add(statusSeries);
         appointmentStats.getChildren().add(statusChart);
-
-        // =========================
-        // SYSTEM INFORMATION
-        // =========================
 
         Label systemTitle =
                 new Label("System Overview");
@@ -178,7 +157,6 @@ public class PerformanceAnalyticsView extends BaseView {
 
         systemBox.setPadding(new Insets(20));
 
-        // doctor-wise performance (from the v_doctor_performance view)
         Label performanceTitle = new Label("Doctor Performance");
         performanceTitle.setStyle(
                 "-fx-font-size: 16px; -fx-font-weight: bold;"
@@ -222,24 +200,15 @@ public class PerformanceAnalyticsView extends BaseView {
                         "-fx-background-radius: 8;"
         );
 
-        // =========================
-        // BACK BUTTON
-        // =========================
-
         Button backButton =
                 new Button("← Back to Dashboard");
 
         backButton.setOnAction(event -> {
-
             AdminDashboard dashboard =
                     new AdminDashboard();
 
             dashboard.show(stage);
         });
-
-        // =========================
-        // MAIN CONTENT
-        // =========================
 
         VBox content = new VBox(
                 25,
@@ -264,26 +233,22 @@ public class PerformanceAnalyticsView extends BaseView {
         return root;
     }
 
-    // =========================
-    // CREATE CARD
-    // =========================
-
-    // =========================
-    // DATABASE HELPERS
-    // =========================
-
+    //returns the loaded totals
     private int[] loadTotals() {
         return totals;
     }
 
+    //returns the loaded appointment counts per status
     private java.util.Map<com.healthcare.model.AppointmentStatus, Integer> loadStatusCounts() {
         return statusCounts;
     }
 
+    //returns the loaded doctor statistics
     private java.util.List<com.healthcare.dao.AnalyticsDAO.DoctorStat> loadDoctorStats() {
         return doctorStats;
     }
 
+    //creates a table column for the doctor statistics
     private TableColumn<com.healthcare.dao.AnalyticsDAO.DoctorStat, String> statColumn(
             String heading,
             java.util.function.Function<com.healthcare.dao.AnalyticsDAO.DoctorStat, String> getter
@@ -300,11 +265,11 @@ public class PerformanceAnalyticsView extends BaseView {
         return column;
     }
 
+    //creates one summary card around a value label
     private VBox createCard(
             String title,
             Label value
     ) {
-
         Label titleLabel =
                 new Label(title);
 
@@ -337,12 +302,8 @@ public class PerformanceAnalyticsView extends BaseView {
         return card;
     }
 
-    // =========================
-    // CREATE VALUE LABEL
-    // =========================
-
+    //creates a value label for a card
     private Label createValue(String value) {
-
         Label label =
                 new Label(value);
 

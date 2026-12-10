@@ -8,14 +8,7 @@ import javafx.scene.input.InputEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-/**
- * Logs the user out after about 10 minutes without any mouse or keyboard input: a
- * PauseTransition that is restarted by every input event, then UserSession.clear() and back to login.
- * (A forgotten screen with patient data on it is a privacy risk.)
- * Everything here runs on the FX thread only, so the static fields need no extra locking.
- */
 final class IdleLogout {
-
     static final Duration LIMIT = Duration.minutes(10);
 
     private static PauseTransition timer;
@@ -27,6 +20,7 @@ final class IdleLogout {
 
     private IdleLogout() { }
 
+    //starts the idle logout timer for the window
     static void arm(Stage stage) {
         Scene scene = stage.getScene();
         if (scene == null) {
@@ -49,18 +43,20 @@ final class IdleLogout {
         timer.playFromStart();
     }
 
+    //stops the idle logout timer
     static void disarm() {
         if (timer != null) {
             timer.stop();
         }
     }
 
+    //logs the user out after the idle time ran out
     private static void expire() {
         if (!UserSession.isLoggedIn() || armedStage == null) {
             return;
         }
         Stage stage = armedStage;
-        UserSession.clear();                 // also cancels the notification polling
+        UserSession.clear();
         new LoginView().show(stage);
 
         Alert info = new Alert(Alert.AlertType.INFORMATION);

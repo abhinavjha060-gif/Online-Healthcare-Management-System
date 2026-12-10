@@ -1,14 +1,12 @@
 package com.healthcare.security;
 
-/** Turns a password into a storable hash and checks a password against a stored hash. */
 public interface PasswordHasher {
-
-    /** @return a new salted hash; two calls with the same password return different text */
+    //creates a salted hash of a password
     String hash(String password);
 
-    /** @return true when the password matches the stored hash (false for malformed hashes) */
+    //checks a password against a stored hash
     boolean verify(String password, String stored);
 
-    /** @return true when the stored hash uses weaker settings than today's and should be re-saved */
+    //checks if the stored hash is weaker than the current settings
     boolean needsRehash(String stored);
 }

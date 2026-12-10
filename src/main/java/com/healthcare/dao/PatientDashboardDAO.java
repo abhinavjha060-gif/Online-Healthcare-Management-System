@@ -7,10 +7,7 @@ import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/** Queries for the patient's home screen (counters + next appointment). */
 public class PatientDashboardDAO extends BaseDAO {
-
-    /** The patient's next Pending/Confirmed appointment, with the doctor's rating. */
     public static class NextAppointment {
         public final int appointmentId;
         public final String doctorName;
@@ -35,7 +32,7 @@ public class PatientDashboardDAO extends BaseDAO {
         }
     }
 
-    /** @return {total appointments, appointments this month, medical records (count only)} */
+    //returns the appointment counts for the patient dashboard
     public int[] getCounts(int patientId) throws DataAccessException {
         String sql = "SELECT "
                 + "(SELECT COUNT(*) FROM appointments WHERE patient_id = ?), "
@@ -56,7 +53,7 @@ public class PatientDashboardDAO extends BaseDAO {
         });
     }
 
-    /** @return the next upcoming appointment, or null when there is none */
+    //returns the patient's next appointment
     public NextAppointment getNext(int patientId) throws DataAccessException {
         String sql = "SELECT a.appointment_id, u.full_name, d.specialization, "
                 + "a.appointment_date, a.appointment_time, a.status, "

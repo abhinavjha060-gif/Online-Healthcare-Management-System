@@ -4,19 +4,11 @@ import javafx.stage.Stage;
 
 import java.util.Set;
 
-/**
- * A person who logged in. Abstract: the three roles are {@link Patient}, {@link Doctor}
- * and {@link Admin}. Each role decides for itself
- * (runtime polymorphism) which dashboard it opens and what it is allowed to do, so no code
- * needs a role if-chain: <code>user.openDashboard(stage)</code>, <code>user.can(Permission.X)</code>.
- */
 public abstract class User {
-
     private final int userId;
     private final String fullName;
     private final String email;
 
-    /** Set by AuthService after login when the account still uses a temporary password. */
     private volatile boolean mustChangePassword;
 
     protected User(int userId, String fullName, String email) {
@@ -32,15 +24,15 @@ public abstract class User {
     public boolean isMustChangePassword()           { return mustChangePassword; }
     public void setMustChangePassword(boolean flag) { this.mustChangePassword = flag; }
 
-    /** "Patient", "Doctor" or "Admin" - the value stored in users.role. */
     public abstract String getRole();
 
-    /** Shows this role's home screen. */
+    //opens the dashboard of this user type
     public abstract void openDashboard(Stage stage);
 
-    /** What this role may do (unmodifiable). */
+    //returns what this user type may do
     public abstract Set<Permission> permissions();
 
+    //checks if the user has the permission
     public final boolean can(Permission permission) {
         return permissions().contains(permission);
     }

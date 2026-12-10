@@ -2,7 +2,6 @@ package com.healthcare;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -14,15 +13,14 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class LoginView extends BaseView {
-
-    /** One instance for the whole app (its first use computes a dummy hash for unknown e-mails). */
     private static final com.healthcare.service.AuthService AUTH = new com.healthcare.service.AuthService();
 
     @Override
     protected String title() {
-        return "MediCare - Healthcare Management System";
+        return "MediCare - Login";
     }
 
+    //returns the stylesheets used by the login screen
     @Override
     protected String[] stylesheets() {
         var css = getClass().getResource("/com/healthcare/styles.css");
@@ -32,20 +30,15 @@ public class LoginView extends BaseView {
         return css == null ? new String[0] : new String[]{css.toExternalForm()};
     }
 
+    //builds the login screen
     @Override
     protected Parent build(Stage stage) {
-
-        // ============================================================
-        // LEFT SIDE - HEALTHCARE BRANDING
-        // ============================================================
-
         VBox leftPanel = new VBox();
         leftPanel.setAlignment(Pos.CENTER_LEFT);
         leftPanel.setPadding(new Insets(55));
         leftPanel.setPrefWidth(470);
         leftPanel.getStyleClass().add("login-left");
 
-        // Logo
         HBox logoBox = new HBox(12);
         logoBox.setAlignment(Pos.CENTER_LEFT);
 
@@ -66,12 +59,10 @@ public class LoginView extends BaseView {
 
         logoBox.getChildren().addAll(logoShape, logoText);
 
-        // Main heading
         Label heading = new Label("Your Health,\nOur Priority.");
         heading.setFont(Font.font("Segoe UI", FontWeight.BOLD, 42));
         heading.getStyleClass().add("left-heading");
 
-        // Description
         Label description = new Label(
                 "A smarter way to manage appointments,\n" +
                         "medical records and healthcare services."
@@ -79,7 +70,6 @@ public class LoginView extends BaseView {
         description.setFont(Font.font("Segoe UI", 16));
         description.getStyleClass().add("left-description");
 
-        // Features
         VBox features = new VBox(18);
 
         features.getChildren().add(
@@ -94,7 +84,6 @@ public class LoginView extends BaseView {
                 createFeature("Doctor schedule management")
         );
 
-        // Bottom text
         Region leftSpacer = new Region();
         VBox.setVgrow(leftSpacer, Priority.ALWAYS);
 
@@ -119,10 +108,6 @@ public class LoginView extends BaseView {
                 bottomText
         );
 
-        // ============================================================
-        // RIGHT SIDE - LOGIN CARD
-        // ============================================================
-
         StackPane rightPanel = new StackPane();
         rightPanel.setPadding(new Insets(40));
         rightPanel.getStyleClass().add("login-right");
@@ -133,7 +118,6 @@ public class LoginView extends BaseView {
         loginCard.setPadding(new Insets(42, 48, 38, 48));
         loginCard.getStyleClass().add("login-card");
 
-        // Welcome
         Label welcome = new Label("Welcome Back");
         welcome.setFont(Font.font("Segoe UI", FontWeight.BOLD, 32));
         welcome.getStyleClass().add("welcome-title");
@@ -143,10 +127,6 @@ public class LoginView extends BaseView {
         );
         subtitle.getStyleClass().add("welcome-subtitle");
 
-        // ============================================================
-        // EMAIL
-        // ============================================================
-
         Label emailLabel = new Label("Email Address");
         emailLabel.getStyleClass().add("field-label");
 
@@ -155,10 +135,6 @@ public class LoginView extends BaseView {
         emailField.setPrefHeight(48);
         emailField.getStyleClass().add("login-field");
 
-        // ============================================================
-        // PASSWORD
-        // ============================================================
-
         Label passwordLabel = new Label("Password");
         passwordLabel.getStyleClass().add("field-label");
 
@@ -166,10 +142,6 @@ public class LoginView extends BaseView {
         passwordField.setPromptText("Enter your password");
         passwordField.setPrefHeight(48);
         passwordField.getStyleClass().add("login-field");
-
-        // ============================================================
-        // ROLE
-        // ============================================================
 
         Label roleLabel = new Label("Login As");
         roleLabel.getStyleClass().add("field-label");
@@ -184,10 +156,6 @@ public class LoginView extends BaseView {
         roleComboBox.setPrefHeight(48);
         roleComboBox.setMaxWidth(Double.MAX_VALUE);
         roleComboBox.getStyleClass().add("login-combo");
-
-        // ============================================================
-        // REMEMBER + FORGOT PASSWORD
-        // ============================================================
 
         CheckBox rememberMe = new CheckBox("Remember me");
         rememberMe.getStyleClass().add("remember-checkbox");
@@ -207,18 +175,10 @@ public class LoginView extends BaseView {
                 forgotPassword
         );
 
-        // ============================================================
-        // LOGIN BUTTON
-        // ============================================================
-
         Button loginButton = new Button("Sign In");
         loginButton.setPrefHeight(50);
         loginButton.setMaxWidth(Double.MAX_VALUE);
         loginButton.getStyleClass().add("login-button");
-
-        // ============================================================
-        // CREATE ACCOUNT
-        // ============================================================
 
         HBox signupRow = new HBox(5);
         signupRow.setAlignment(Pos.CENTER);
@@ -234,12 +194,7 @@ public class LoginView extends BaseView {
                 signupLink
         );
 
-        // ============================================================
-        // LOGIN ACTION
-        // ============================================================
-
         loginButton.setOnAction(event -> {
-
             String email = emailField.getText().trim();
             String password = passwordField.getText().trim();
             String role = roleComboBox.getValue();
@@ -262,11 +217,6 @@ public class LoginView extends BaseView {
                 return;
             }
 
-            // --------------------------------------------------------
-            // DATABASE LOGIN CHECK
-            // --------------------------------------------------------
-
-            // the PBKDF2 check takes a moment: run it in the background so the window stays responsive
             AsyncRunner.run(
                     () -> AUTH.login(email, password, role),
                     user -> {
@@ -274,9 +224,9 @@ public class LoginView extends BaseView {
                         passwordField.clear();
 
                         if (user.isMustChangePassword()) {
-                            new ForcedPasswordChangeView(user).show(stage);   // temporary password: change it first
+                            new ForcedPasswordChangeView(user).show(stage);
                         } else {
-                            user.openDashboard(stage);                         // each role opens its own dashboard
+                            user.openDashboard(stage);
                         }
                     },
                     error -> {
@@ -289,32 +239,18 @@ public class LoginView extends BaseView {
                     loginButton, emailField, passwordField, roleComboBox);
         });
 
-        // Enter key = Login
         passwordField.setOnAction(event ->
                 loginButton.fire()
         );
 
-        // ============================================================
-        // FORGOT PASSWORD
-        // ============================================================
-
         forgotPassword.setOnAction(event ->
                 new ForgotPasswordView(emailField.getText().trim()).show(stage));
 
-        // ============================================================
-        // SIGN UP
-        // ============================================================
-
         signupLink.setOnAction(event -> {
-
             RegistrationView registrationView = new RegistrationView();
 
             registrationView.show(stage);
         });
-
-        // ============================================================
-        // ADD EVERYTHING TO LOGIN CARD
-        // ============================================================
 
         loginCard.getChildren().addAll(
                 welcome,
@@ -344,10 +280,6 @@ public class LoginView extends BaseView {
 
         rightPanel.getChildren().add(loginCard);
 
-        // ============================================================
-        // MAIN LAYOUT
-        // ============================================================
-
         HBox mainLayout = new HBox(
                 leftPanel,
                 rightPanel
@@ -355,19 +287,11 @@ public class LoginView extends BaseView {
 
         HBox.setHgrow(rightPanel, Priority.ALWAYS);
 
-        // ============================================================
-        // SCENE
-        // ============================================================
-
         return mainLayout;
     }
 
-    // ================================================================
-    // FEATURE CREATOR
-    // ================================================================
-
+    //creates one feature line for the side panel
     private HBox createFeature(String text) {
-
         Circle circle = new Circle(13);
         circle.getStyleClass().add("feature-circle");
 
@@ -393,24 +317,16 @@ public class LoginView extends BaseView {
         return box;
     }
 
-    // ================================================================
-    // SPACING
-    // ================================================================
-
+    //creates an empty spacer of the given height
     private Region createSpacing(double height) {
-
         Region region = new Region();
         region.setPrefHeight(height);
 
         return region;
     }
 
-    // ================================================================
-    // ERROR ALERT
-    // ================================================================
-
+    //shows an error message on the login screen
     private void showError(String message) {
-
         Alert alert = new Alert(
                 Alert.AlertType.ERROR
         );

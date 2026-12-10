@@ -19,17 +19,7 @@ import java.time.LocalDateTime;
 import java.util.HexFormat;
 import java.util.Optional;
 
-/**
- * Password reset with a one-time code instead of "e-mail + phone".
- * <ul>
- *   <li>6-digit code from SecureRandom, only its SHA-256 hash is stored</li>
- *   <li>valid 10 minutes, single use, 5 wrong tries, a newer code kills the older ones</li>
- *   <li>delivery: an administrator generates the code in User Management and hands it over
- *       (see README, "Reset code delivery")</li>
- * </ul>
- */
 public class ResetService {
-
     public static final int CODE_MINUTES = 10;
     public static final int MAX_ATTEMPTS = 5;
     public static final String INVALID = "The code is invalid or has expired.";
@@ -49,7 +39,7 @@ public class ResetService {
         this.hasher = hasher;
     }
 
-    /** Admin creates a fresh code for a user. @return the plain code (shown once, never stored) */
+    //creates a reset code for a user (admin only)
     public String issueCode(User admin, int targetUserId) throws AccessDeniedException, DataAccessException {
         if (admin == null || !admin.can(Permission.ISSUE_RESET_CODES)) {
             audit.logQuietly(admin, AuditDAO.ACCESS_DENIED, "reset_code", String.valueOf(targetUserId),
@@ -62,10 +52,9 @@ public class ResetService {
         return code;
     }
 
-    /** Checks the code and, if right, sets the new password. */
+    //checks the code and sets the new password
     public void resetPassword(String email, String code, String newPassword)
             throws AuthenticationException, DataAccessException {
-
         String problem = AuthService.checkPasswordRules(newPassword);
         if (problem != null) {
             throw new AuthenticationException(problem);
@@ -100,12 +89,13 @@ public class ResetService {
         audit.log(userId, email, AuditDAO.PASSWORD_RESET, "user", String.valueOf(userId), null, true);
     }
 
+    //logs a failed reset and returns the generic error
     private AuthenticationException fail(int userId, String email, String why) throws DataAccessException {
         audit.log(userId, email, AuditDAO.PASSWORD_RESET, "user", String.valueOf(userId), why, false);
         return new AuthenticationException(INVALID);
     }
 
-    /** SHA-256 over "userId:code" (the user id acts as a salt). */
+    //hashes a reset code together with the user id
     static String hash(int userId, String code) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");

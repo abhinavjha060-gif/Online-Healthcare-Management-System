@@ -3,10 +3,8 @@ package com.healthcare.dao;
 import com.healthcare.exception.DataAccessException;
 import com.healthcare.model.AppointmentRecord;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
@@ -16,21 +14,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** DAO for appointments (the patient's side). */
 public class AppointmentDAO extends BaseDAO {
-
     public static final String BOOKED = "BOOKED";
     public static final String SLOT_TAKEN = "SLOT ALREADY BOOKED";
 
     private final DoctorDAO doctors = new DoctorDAO();
 
-    /**
-     * Checks the doctor's weekly schedule (`doctor_schedules`).
-     *
-     * @return null if the doctor works at that day/time, otherwise a message telling the patient when
-     */
+    //checks the doctor's working hours, returns null if free or a message if not
     public String checkAvailability(int doctorId, LocalDate date, LocalTime time) throws DataAccessException {
-
         if (!doctors.isAvailable(doctorId)) {
             return "This doctor is currently not accepting appointments.";
         }
@@ -53,7 +44,7 @@ public class AppointmentDAO extends BaseDAO {
                 try (ResultSet rs = ps.executeQuery()) {
                     rs.next();
                     if (rs.getInt(1) > 0) {
-                        return null;          // doctor is available
+                        return null;
                     }
                 }
             }
@@ -76,14 +67,9 @@ public class AppointmentDAO extends BaseDAO {
         });
     }
 
-    /**
-     * Free time slots of a doctor on one date: the weekly working hours cut into pieces of
-     * {@code slotMinutes}, minus every slot that is not Cancelled (the same rule as the
-     * unique key) and, for today, minus the times that already passed.
-     */
+    //returns the free slots of a doctor on one date
     public List<LocalTime> getAvailableSlots(int doctorId, LocalDate date, int slotMinutes)
             throws DataAccessException {
-
         List<LocalTime> slots = new ArrayList<>();
 
         if (!doctors.isAvailable(doctorId)) {
@@ -119,7 +105,7 @@ public class AppointmentDAO extends BaseDAO {
                              t = t.plusMinutes(slotMinutes)) {
                             slots.add(t);
                             if (t.plusMinutes(slotMinutes).isBefore(t)) {
-                                break;      // passed midnight
+                                break;
                             }
                         }
                     }
@@ -134,9 +120,9 @@ public class AppointmentDAO extends BaseDAO {
         return slots;
     }
 
+    //finds the first date from now on that has a free slot
     public LocalDate findNextAvailableDate(int doctorId, LocalDate from, int slotMinutes)
             throws DataAccessException {
-
         for (int i = 0; i < 60; i++) {
             LocalDate day = from.plusDays(i);
             if (!getAvailableSlots(doctorId, day, slotMinutes).isEmpty()) {
@@ -146,16 +132,9 @@ public class AppointmentDAO extends BaseDAO {
         return null;
     }
 
-    /**
-     * Books an appointment with a plain INSERT. No lock and no stored procedure: the UNIQUE key
-     * uq_doctor_slot (doctor, date, time, active_slot) lets the database itself refuse the
-     * second of two simultaneous bookings with error 1062.
-     *
-     * @return "BOOKED" or "SLOT ALREADY BOOKED"
-     */
+    //books a slot, the unique key stops double booking
     public String book(int patientId, int doctorId, LocalDate date, LocalTime time, String reason)
             throws DataAccessException {
-
         String sql = "INSERT INTO appointments "
                 + "(patient_id, doctor_id, appointment_date, appointment_time, reason, status) "
                 + "VALUES (?, ?, ?, ?, ?, 'Pending')";
@@ -182,9 +161,8 @@ public class AppointmentDAO extends BaseDAO {
         }
     }
 
-    /** All appointments of one patient, newest first (JOIN to get the doctor's name). */
+    //returns all appointments of one patient, newest first
     public List<AppointmentRecord> getPatientAppointments(int patientId) throws DataAccessException {
-
         String sql = "SELECT a.appointment_id, u.full_name, d.specialization, "
                 + "a.appointment_date, a.appointment_time, a.status, a.reason, "
                 + "(f.feedback_id IS NOT NULL) AS rated "
@@ -217,7 +195,7 @@ public class AppointmentDAO extends BaseDAO {
         });
     }
 
-    /** Cancels the patient's own Pending / Confirmed appointment. @return true if one row changed */
+    //cancels the patient's own pending or confirmed appointment
     public boolean cancel(int appointmentId, int patientId) throws DataAccessException {
         boolean changed = execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(
@@ -234,5 +212,4 @@ public class AppointmentDAO extends BaseDAO {
         }
         return changed;
     }
-
 }

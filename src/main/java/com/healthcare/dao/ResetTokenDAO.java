@@ -8,10 +8,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-/** DAO for `password_reset_tokens`: only the SHA-256 hash of the 6-digit code is ever stored. */
 public class ResetTokenDAO extends BaseDAO {
-
-    /** One stored (unused) token. */
     public static class Token {
         public final int tokenId;
         public final int userId;
@@ -28,7 +25,7 @@ public class ResetTokenDAO extends BaseDAO {
         }
     }
 
-    /** Invalidates every older unused token of the user, then stores the new one (one transaction). */
+    //stores a new reset code and invalidates older ones
     public void replaceToken(int userId, String codeHash, LocalDateTime expiresAt) throws DataAccessException {
         inTransaction(con -> {
             try (PreparedStatement ps = con.prepareStatement(
@@ -47,7 +44,7 @@ public class ResetTokenDAO extends BaseDAO {
         });
     }
 
-    /** The newest token of the user that is not used yet. */
+    //finds the unused code of a user
     public Optional<Token> findActive(int userId) throws DataAccessException {
         return execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(
@@ -65,7 +62,7 @@ public class ResetTokenDAO extends BaseDAO {
         });
     }
 
-    /** Counts a wrong code; the token dies once {@code maxAttempts} wrong codes were typed. */
+    //counts one wrong code attempt
     public void recordWrongAttempt(int tokenId, int maxAttempts) throws DataAccessException {
         execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(
@@ -83,7 +80,7 @@ public class ResetTokenDAO extends BaseDAO {
         });
     }
 
-    /** Marks the token used and stores the new password hash in ONE transaction. */
+    //marks a code as used up
     public void invalidate(int tokenId) throws DataAccessException {
         execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(
@@ -95,12 +92,7 @@ public class ResetTokenDAO extends BaseDAO {
         });
     }
 
-    /**
-     * Single use: the UPDATE ... WHERE used = FALSE succeeds for exactly one caller even when two
-     * threads submit the same code at the same moment.
-     *
-     * @return false when the token was already used
-     */
+    //uses the code and sets the new password in one transaction
     public boolean consumeAndSetPassword(int tokenId, int userId, String newHash) throws DataAccessException {
         return inTransaction(con -> {
             try (PreparedStatement ps = con.prepareStatement(

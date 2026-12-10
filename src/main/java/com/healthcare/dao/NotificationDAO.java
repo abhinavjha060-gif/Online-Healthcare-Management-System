@@ -16,12 +16,10 @@ import java.util.Locale;
 import java.util.Set;
 
 public class NotificationDAO extends BaseDAO {
-
-    /** One notification line. */
     public static class Item {
-        public final String key;          // stable id, used to remember "read"
+        public final String key;
         public final String message;
-        public final LocalDateTime when;  // used for sorting (newest first)
+        public final LocalDateTime when;
         public boolean read;
 
         Item(String key, String message, LocalDateTime when) {
@@ -36,14 +34,12 @@ public class NotificationDAO extends BaseDAO {
     private static final DateTimeFormatter CLOCK =
             DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH);
 
-    /** All notifications of the patient, newest first, with the read flag filled in. */
+    //builds the patient's notifications from appointments, newest first
     public List<Item> getForPatient(int patientId) throws DataAccessException {
-
         List<Item> list = new ArrayList<>();
         LocalDate today = LocalDate.now();
 
         execute(con -> {
-            // ---------- appointments ----------
             String sql = "SELECT a.appointment_id, a.appointment_date, a.appointment_time, "
                     + "a.status, a.created_at, u.full_name, "
                     + "(SELECT COUNT(*) FROM feedback f WHERE f.appointment_id = a.appointment_id) AS rated "
@@ -55,7 +51,6 @@ public class NotificationDAO extends BaseDAO {
 
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-
                         int id = rs.getInt("appointment_id");
                         LocalDate date = rs.getDate("appointment_date").toLocalDate();
                         LocalTime time = rs.getTime("appointment_time").toLocalTime();
@@ -65,7 +60,6 @@ public class NotificationDAO extends BaseDAO {
                         String slot = date.format(DAY) + " at " + time.format(CLOCK);
 
                         switch (status) {
-
                             case "Pending" -> {
                                 if (!date.isBefore(today)) {
                                     list.add(new Item("pending-" + id,
@@ -103,10 +97,8 @@ public class NotificationDAO extends BaseDAO {
                             default -> { }
                         }
 
-                        // reminder: today or tomorrow
                         if (("Pending".equals(status) || "Confirmed".equals(status))
                                 && (date.equals(today) || date.equals(today.plusDays(1)))) {
-
                             list.add(new Item("reminder-" + id + "-" + date,
                                     "Reminder: you have an appointment with " + doctor + " "
                                             + (date.equals(today) ? "today" : "tomorrow")
@@ -117,7 +109,6 @@ public class NotificationDAO extends BaseDAO {
                 }
             }
 
-            // ---------- new medical records ----------
             String recSql = "SELECT r.record_id, r.record_date, u.full_name "
                     + "FROM medical_records r JOIN users u ON u.user_id = r.doctor_id "
                     + "WHERE r.patient_id = ? AND r.record_date >= ?";
@@ -137,7 +128,6 @@ public class NotificationDAO extends BaseDAO {
                 }
             }
 
-            // ---------- which were already read ----------
             Set<String> read = new HashSet<>();
             try (PreparedStatement ps = con.prepareStatement(
                     "SELECT notif_key FROM notification_reads WHERE user_id = ?")) {
@@ -158,6 +148,7 @@ public class NotificationDAO extends BaseDAO {
         return list;
     }
 
+    //counts the unread notifications
     public int countUnread(int patientId) throws DataAccessException {
         int n = 0;
         for (Item item : getForPatient(patientId)) {
@@ -168,6 +159,7 @@ public class NotificationDAO extends BaseDAO {
         return n;
     }
 
+    //marks the given notifications as read
     public void markRead(int patientId, List<String> keys) throws DataAccessException {
         if (keys.isEmpty()) {
             return;

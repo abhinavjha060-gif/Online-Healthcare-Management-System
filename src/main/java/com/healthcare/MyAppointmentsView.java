@@ -6,7 +6,6 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -17,7 +16,6 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class MyAppointmentsView extends BaseView {
-
     private final String NAVY = "#12355b";
     private final String BLUE = "#2693df";
     private final String BG = "#f4f8fc";
@@ -29,23 +27,17 @@ public class MyAppointmentsView extends BaseView {
         return "MediCare - My Appointments";
     }
 
+    //builds the my appointments screen
     @Override
     protected Parent build(Stage stage) {
-
-        // used to refresh the screen after cancelling an appointment
         Runnable[] reload = new Runnable[1];
         Appointment[] upcoming = new Appointment[1];
-
-        // =========================================================
-        // SIDEBAR
-        // =========================================================
 
         VBox sidebar = new VBox(8);
         sidebar.setPrefWidth(255);
         sidebar.setPadding(new Insets(25, 15, 20, 15));
         sidebar.setStyle("-fx-background-color: " + NAVY + ";");
 
-        // Logo
         HBox logo = new HBox(12);
         logo.setAlignment(Pos.CENTER_LEFT);
         logo.setPadding(new Insets(0, 10, 20, 10));
@@ -77,7 +69,6 @@ public class MyAppointmentsView extends BaseView {
         logoText.getChildren().addAll(medicare, tagline);
         logo.getChildren().addAll(logoIcon, logoText);
 
-        // Profile
         HBox profile = new HBox(10);
         profile.setAlignment(Pos.CENTER_LEFT);
         profile.setPadding(new Insets(12));
@@ -125,7 +116,6 @@ public class MyAppointmentsView extends BaseView {
                 profileInfo
         );
 
-        // Navigation
         Button dashboardBtn = navButton(
                 "⌂",
                 "Dashboard",
@@ -178,10 +168,6 @@ public class MyAppointmentsView extends BaseView {
                 logoutBtn
         );
 
-        // =========================================================
-        // TOP BAR
-        // =========================================================
-
         HBox topBar = new HBox();
         topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.setPadding(new Insets(15, 25, 15, 25));
@@ -230,19 +216,11 @@ public class MyAppointmentsView extends BaseView {
                 date
         );
 
-        // =========================================================
-        // CONTENT
-        // =========================================================
-
         VBox content = new VBox(20);
         content.setPadding(new Insets(25));
         content.setStyle(
                 "-fx-background-color: " + BG + ";"
         );
-
-        // =========================================================
-        // WELCOME / SUMMARY BANNER
-        // =========================================================
 
         HBox banner = new HBox();
         banner.setPadding(new Insets(22, 25, 22, 25));
@@ -326,10 +304,6 @@ public class MyAppointmentsView extends BaseView {
                 bannerStats
         );
 
-        // =========================================================
-        // FILTER / SEARCH
-        // =========================================================
-
         HBox filterBar = new HBox(12);
         filterBar.setAlignment(Pos.CENTER_LEFT);
 
@@ -380,7 +354,6 @@ public class MyAppointmentsView extends BaseView {
                 Priority.ALWAYS
         );
 
-        // vector icon (a font character such as "⟳" looks like a blurry picture on Windows)
         javafx.scene.shape.SVGPath refreshIcon = new javafx.scene.shape.SVGPath();
         refreshIcon.setContent("M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8"
                 + "c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6"
@@ -409,10 +382,6 @@ public class MyAppointmentsView extends BaseView {
                 filterSpacer,
                 refreshButton
         );
-
-        // =========================================================
-        // UPCOMING APPOINTMENT
-        // =========================================================
 
         VBox upcomingCard = new VBox(15);
         upcomingCard.setPadding(new Insets(20));
@@ -470,7 +439,7 @@ public class MyAppointmentsView extends BaseView {
         );
 
         Label confirmedBadge = statusBadge(
-                "●  CONFIRMED",
+                "",
                 "#e5f8ef",
                 "#087f5b"
         );
@@ -481,7 +450,6 @@ public class MyAppointmentsView extends BaseView {
                 confirmedBadge
         );
 
-        // Appointment information
         HBox appointmentInfo = new HBox(20);
         appointmentInfo.setAlignment(
                 Pos.CENTER_LEFT
@@ -494,7 +462,7 @@ public class MyAppointmentsView extends BaseView {
                 Color.web("#e3f3ff")
         );
 
-        Label doctorInitials = new Label("DP");
+        Label doctorInitials = new Label("--");
         doctorInitials.setFont(Font.font(
                 "Segoe UI",
                 FontWeight.BOLD,
@@ -513,7 +481,7 @@ public class MyAppointmentsView extends BaseView {
         VBox doctorDetails = new VBox(4);
 
         Label doctorName = new Label(
-                "Dr. Priya"
+                "No upcoming appointment"
         );
 
         doctorName.setFont(Font.font(
@@ -527,7 +495,7 @@ public class MyAppointmentsView extends BaseView {
         );
 
         Label specialization = new Label(
-                "Cardiologist"
+                ""
         );
 
         specialization.setFont(Font.font(
@@ -540,7 +508,7 @@ public class MyAppointmentsView extends BaseView {
         );
 
         Label rating = new Label(
-                "★ 4.9   •   128 Reviews"
+                ""
         );
 
         rating.setFont(Font.font(
@@ -571,17 +539,17 @@ public class MyAppointmentsView extends BaseView {
 
         VBox dateInfo = infoBlock(
                 "DATE",
-                "25 September 2026"
+                "-"
         );
 
         VBox timeInfo = infoBlock(
                 "TIME",
-                "10:30 AM"
+                "-"
         );
 
         VBox durationInfo = infoBlock(
                 "DURATION",
-                "30 Minutes"
+                "-"
         );
 
         appointmentInfo.getChildren().addAll(
@@ -637,10 +605,6 @@ public class MyAppointmentsView extends BaseView {
                 upcomingSeparator,
                 upcomingActions
         );
-
-        // =========================================================
-        // APPOINTMENT HISTORY
-        // =========================================================
 
         VBox historyCard = new VBox(15);
         historyCard.setPadding(new Insets(20));
@@ -717,10 +681,6 @@ public class MyAppointmentsView extends BaseView {
                 recordsCount
         );
 
-        // =========================================================
-        // TABLE
-        // =========================================================
-
         TableView<Appointment> table =
                 new TableView<>();
 
@@ -735,7 +695,6 @@ public class MyAppointmentsView extends BaseView {
                         "-fx-border-radius: 8;"
         );
 
-        // Doctor
         TableColumn<Appointment, String>
                 doctorColumn =
                 new TableColumn<>("Doctor");
@@ -746,7 +705,6 @@ public class MyAppointmentsView extends BaseView {
                                 .doctorProperty()
         );
 
-        // Date
         TableColumn<Appointment, String>
                 dateColumn =
                 new TableColumn<>("Date");
@@ -757,7 +715,6 @@ public class MyAppointmentsView extends BaseView {
                                 .dateProperty()
         );
 
-        // Time
         TableColumn<Appointment, String>
                 timeColumn =
                 new TableColumn<>("Time");
@@ -768,7 +725,6 @@ public class MyAppointmentsView extends BaseView {
                                 .timeProperty()
         );
 
-        // Status
         TableColumn<Appointment, String>
                 statusColumn =
                 new TableColumn<>("Status");
@@ -779,66 +735,54 @@ public class MyAppointmentsView extends BaseView {
                                 .statusProperty()
         );
 
-        // Custom status rendering
         statusColumn.setCellFactory(column ->
                 new TableCell<>() {
-
+                    //colours the status cell by status
                     @Override
                     protected void updateItem(
                             String status,
                             boolean empty
                     ) {
-
                         super.updateItem(
                                 status,
                                 empty
                         );
 
                         if (empty || status == null) {
-
                             setGraphic(null);
                             setText(null);
-
                         } else {
-
                             Label badge;
 
                             if (status.equalsIgnoreCase(
                                     "Confirmed"
                             )) {
-
                                 badge = statusBadge(
                                         "● Confirmed",
                                         "#e5f8ef",
                                         "#087f5b"
                                 );
-
                             } else if (
                                     status.equalsIgnoreCase(
                                             "Pending"
                                     )
                             ) {
-
                                 badge = statusBadge(
                                         "● Pending",
                                         "#fff3df",
                                         "#b76b00"
                                 );
-
                             } else if (
                                     status.equalsIgnoreCase(
                                             "Completed"
                                     )
                             ) {
-
                                 badge = statusBadge(
                                         "✓ Completed",
                                         "#e9f0ff",
                                         "#4267a8"
                                 );
-
                             } else {
-
                                 badge = statusBadge(
                                         "● Cancelled",
                                         "#ffe8e8",
@@ -854,14 +798,12 @@ public class MyAppointmentsView extends BaseView {
                 }
         );
 
-        // Action column
         TableColumn<Appointment, Void>
                 actionColumn =
                 new TableColumn<>("Action");
 
         actionColumn.setCellFactory(column ->
                 new TableCell<>() {
-
                     private final Button view =
                             new Button("View");
 
@@ -875,7 +817,6 @@ public class MyAppointmentsView extends BaseView {
                             new HBox(6);
 
                     {
-
                         cancel.setPrefHeight(28);
 
                         cancel.setStyle(
@@ -897,7 +838,6 @@ public class MyAppointmentsView extends BaseView {
                         );
 
                         rate.setOnAction(event -> {
-
                             Appointment appointment =
                                     getTableView()
                                             .getItems()
@@ -910,7 +850,6 @@ public class MyAppointmentsView extends BaseView {
                         });
 
                         cancel.setOnAction(event -> {
-
                             Appointment appointment =
                                     getTableView()
                                             .getItems()
@@ -928,7 +867,6 @@ public class MyAppointmentsView extends BaseView {
                                 rate
                         );
 
-
                         view.setPrefHeight(28);
 
                         view.setStyle(
@@ -940,7 +878,6 @@ public class MyAppointmentsView extends BaseView {
                         );
 
                         view.setOnAction(event -> {
-
                             Appointment appointment =
                                     getTableView()
                                             .getItems()
@@ -952,12 +889,12 @@ public class MyAppointmentsView extends BaseView {
                         });
                     }
 
+                    //draws the action buttons in a table row
                     @Override
                     protected void updateItem(
                             Void item,
                             boolean empty
                     ) {
-
                         super.updateItem(
                                 item,
                                 empty
@@ -967,11 +904,8 @@ public class MyAppointmentsView extends BaseView {
                                 || getIndex() < 0
                                 || getIndex() >= getTableView()
                                 .getItems().size()) {
-
                             setGraphic(null);
-
                         } else {
-
                             Appointment row =
                                     getTableView()
                                             .getItems()
@@ -1009,16 +943,10 @@ public class MyAppointmentsView extends BaseView {
                 actionColumn
         );
 
-        // (table rows are loaded from the database - see reload below)
-
         historyCard.getChildren().addAll(
                 historyHeader,
                 table
         );
-
-        // =========================================================
-        // CONTENT ADD
-        // =========================================================
 
         content.getChildren().addAll(
                 banner,
@@ -1027,13 +955,8 @@ public class MyAppointmentsView extends BaseView {
                 historyCard
         );
 
-        // =========================================================
-        // SEARCH
-        // =========================================================
-
         searchField.textProperty().addListener(
                 (observable, oldValue, newValue) -> {
-
                     String search =
                             newValue.trim()
                                     .toLowerCase();
@@ -1051,12 +974,7 @@ public class MyAppointmentsView extends BaseView {
                 }
         );
 
-        // =========================================================
-        // STATUS FILTER
-        // =========================================================
-
         statusFilter.setOnAction(event -> {
-
             String search =
                     searchField.getText()
                             .trim()
@@ -1073,12 +991,7 @@ public class MyAppointmentsView extends BaseView {
             );
         });
 
-        // =========================================================
-        // REFRESH
-        // =========================================================
-
         refreshButton.setOnAction(event -> {
-
             searchField.clear();
 
             statusFilter.setValue(
@@ -1088,32 +1001,17 @@ public class MyAppointmentsView extends BaseView {
             reload[0].run();
         });
 
-        // =========================================================
-        // UPCOMING DETAILS
-        // =========================================================
-
         viewDetailsButton.setOnAction(event -> {
-
             if (upcoming[0] != null) {
                 showDetails(upcoming[0]);
             }
         });
 
-        // =========================================================
-        // CANCEL UPCOMING
-        // =========================================================
-
         cancelUpcomingButton.setOnAction(event -> {
-
             confirmAndCancel(upcoming[0], reload[0]);
         });
 
-        // =========================================================
-        // LOAD EVERYTHING FROM THE DATABASE
-        // =========================================================
-
         Runnable applyCache = () -> {
-
             java.util.List<Appointment> everyAppointment =
                     loadAppointments();
 
@@ -1141,7 +1039,6 @@ public class MyAppointmentsView extends BaseView {
             upcoming[0] = nextOne;
 
             if (nextOne == null) {
-
                 doctorInitials.setText("--");
                 doctorName.setText("No upcoming appointment");
                 specialization.setText(
@@ -1150,12 +1047,11 @@ public class MyAppointmentsView extends BaseView {
                 rating.setText("");
                 ((Label) dateInfo.getChildren().get(1)).setText("-");
                 ((Label) timeInfo.getChildren().get(1)).setText("-");
+                ((Label) durationInfo.getChildren().get(1)).setText("-");
                 confirmedBadge.setText("");
                 viewDetailsButton.setDisable(true);
                 cancelUpcomingButton.setDisable(true);
-
             } else {
-
                 com.healthcare.model.AppointmentRecord rec =
                         nextOne.getRecord();
 
@@ -1169,6 +1065,8 @@ public class MyAppointmentsView extends BaseView {
                         .setText(rec.getLongDate());
                 ((Label) timeInfo.getChildren().get(1))
                         .setText(rec.getTimeDisplay());
+                ((Label) durationInfo.getChildren().get(1))
+                        .setText(com.healthcare.service.SettingsService.getSlotDuration());
                 confirmedBadge.setText(
                         "●  " + rec.getStatus().toUpperCase()
                 );
@@ -1177,7 +1075,6 @@ public class MyAppointmentsView extends BaseView {
             }
         };
 
-        // a reload asks the database in the background, then redraws from the fresh list
         reload[0] = () -> AsyncRunner.run(
                 () -> bookingService.myAppointments(UserSession.getUserId()),
                 records -> {
@@ -1187,14 +1084,9 @@ public class MyAppointmentsView extends BaseView {
                 error -> new Alert(Alert.AlertType.ERROR,
                         "Could not load your appointments: " + error.getMessage()).show());
 
-        applyCache.run();          // first draw: data was loaded by loader()
-
-        // =========================================================
-        // NAVIGATION
-        // =========================================================
+        applyCache.run();
 
         dashboardBtn.setOnAction(event -> {
-
             PatientDashboard dashboard =
                     new PatientDashboard();
 
@@ -1202,7 +1094,6 @@ public class MyAppointmentsView extends BaseView {
         });
 
         bookBtn.setOnAction(event -> {
-
             BookAppointmentView view =
                     new BookAppointmentView();
 
@@ -1210,7 +1101,6 @@ public class MyAppointmentsView extends BaseView {
         });
 
         historyBtn.setOnAction(event -> {
-
             MedicalHistoryView view =
                     new MedicalHistoryView();
 
@@ -1218,7 +1108,6 @@ public class MyAppointmentsView extends BaseView {
         });
 
         profileBtn.setOnAction(event -> {
-
             ProfileView view =
                     new ProfileView();
 
@@ -1232,10 +1121,6 @@ public class MyAppointmentsView extends BaseView {
 
             loginView.show(stage);
         });
-
-        // =========================================================
-        // SCROLL
-        // =========================================================
 
         ScrollPane scrollPane =
                 new ScrollPane(content);
@@ -1255,10 +1140,6 @@ public class MyAppointmentsView extends BaseView {
                         "-fx-border-color: transparent;"
         );
 
-        // =========================================================
-        // ROOT
-        // =========================================================
-
         BorderPane root =
                 new BorderPane();
 
@@ -1269,22 +1150,19 @@ public class MyAppointmentsView extends BaseView {
         return root;
     }
 
-    // =============================================================
-    // DATABASE HELPERS
-    // =============================================================
-
     private final com.healthcare.service.BookingService bookingService = new com.healthcare.service.BookingService();
     private java.util.List<com.healthcare.model.AppointmentRecord> cachedRecords = new java.util.ArrayList<>();
 
+    //loads the patient's appointments before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> {
             cachedRecords = bookingService.myAppointments(UserSession.getUserId());
-            com.healthcare.service.SettingsService.preload();     // the cancel rule reads the cached settings
+            com.healthcare.service.SettingsService.preload();
         };
     }
 
-    /** The appointments loaded by the last background read (no database access here). */
+    //converts the loaded records into table rows
     private java.util.List<Appointment> loadAppointments() {
         java.util.List<Appointment> list = new java.util.ArrayList<>();
         for (com.healthcare.model.AppointmentRecord record : cachedRecords) {
@@ -1293,16 +1171,14 @@ public class MyAppointmentsView extends BaseView {
         return list;
     }
 
-    // nearest Pending/Confirmed appointment from today onwards
+    //finds the next upcoming appointment in the list
     private Appointment findUpcoming(
             java.util.List<Appointment> all
     ) {
-
         Appointment best = null;
         java.time.LocalDate today = java.time.LocalDate.now();
 
         for (Appointment a : all) {
-
             com.healthcare.model.AppointmentRecord r = a.getRecord();
 
             if (r == null) {
@@ -1337,12 +1213,11 @@ public class MyAppointmentsView extends BaseView {
         return best;
     }
 
+    //returns the initials of a name
     private String initialsOf(String name) {
-
         StringBuilder sb = new StringBuilder();
 
         for (String part : name.trim().split("\\s+")) {
-
             if (part.equalsIgnoreCase("Dr.")
                     || part.equalsIgnoreCase("Dr")
                     || part.isEmpty()) {
@@ -1357,12 +1232,11 @@ public class MyAppointmentsView extends BaseView {
         return sb.length() == 0 ? "?" : sb.toString();
     }
 
-    // lets the patient rate a COMPLETED appointment (saved in `feedback`)
+    //opens the dialog to rate a completed appointment
     private void rateAppointment(
             Appointment appointment,
             Runnable afterSave
     ) {
-
         if (appointment == null || appointment.getRecord() == null) {
             return;
         }
@@ -1408,7 +1282,6 @@ public class MyAppointmentsView extends BaseView {
         );
 
         dialog.showAndWait().ifPresent(response -> {
-
             if (response != ButtonType.OK) {
                 return;
             }
@@ -1458,18 +1331,16 @@ public class MyAppointmentsView extends BaseView {
         });
     }
 
-    // asks "are you sure?", then updates the database
+    //asks for confirmation and cancels the appointment
     private void confirmAndCancel(
             Appointment appointment,
             Runnable afterCancel
     ) {
-
         if (appointment == null || appointment.getRecord() == null) {
             return;
         }
 
         if (!com.healthcare.service.SettingsService.isCancellationEnabled()) {
-
             Alert blocked = new Alert(Alert.AlertType.WARNING);
             blocked.setTitle("Cancellation Disabled");
             blocked.setHeaderText("Cancellation is not available");
@@ -1496,7 +1367,6 @@ public class MyAppointmentsView extends BaseView {
         );
 
         confirmation.showAndWait().ifPresent(response -> {
-
             if (response != ButtonType.OK) {
                 return;
             }
@@ -1518,7 +1388,7 @@ public class MyAppointmentsView extends BaseView {
                     },
                     error -> {
                         Alert alert = new Alert(Alert.AlertType.ERROR);
-                        alert.setTitle("Database Error");
+                        alert.setTitle("Error");
                         alert.setHeaderText("Could not cancel the appointment");
                         alert.setContentText(error.getMessage());
                         alert.showAndWait();
@@ -1526,16 +1396,12 @@ public class MyAppointmentsView extends BaseView {
         });
     }
 
-    // =============================================================
-    // FILTER METHOD
-    // =============================================================
-
+    //filters the appointments by search text and status
     private java.util.List<Appointment>
     getFilteredAppointments(
             String search,
             String status
     ) {
-
         java.util.List<Appointment> all =
                 new java.util.ArrayList<>(loadAppointments());
 
@@ -1543,7 +1409,6 @@ public class MyAppointmentsView extends BaseView {
                 new java.util.ArrayList<>();
 
         for (Appointment appointment : all) {
-
             boolean matchesSearch =
                     search.isEmpty()
                             ||
@@ -1567,7 +1432,6 @@ public class MyAppointmentsView extends BaseView {
 
             if (matchesSearch &&
                     matchesStatus) {
-
                 result.add(appointment);
             }
         }
@@ -1575,14 +1439,10 @@ public class MyAppointmentsView extends BaseView {
         return result;
     }
 
-    // =============================================================
-    // DETAILS POPUP
-    // =============================================================
-
+    //shows the details of one appointment
     private void showDetails(
             Appointment appointment
     ) {
-
         Alert alert =
                 new Alert(
                         Alert.AlertType.INFORMATION
@@ -1611,16 +1471,12 @@ public class MyAppointmentsView extends BaseView {
         alert.showAndWait();
     }
 
-    // =============================================================
-    // SIDEBAR BUTTON
-    // =============================================================
-
+    //creates a sidebar navigation button
     private Button navButton(
             String icon,
             String text,
             boolean active
     ) {
-
         Label iconLabel =
                 new Label(icon);
 
@@ -1671,7 +1527,6 @@ public class MyAppointmentsView extends BaseView {
         );
 
         if (active) {
-
             button.setStyle(
                     "-fx-background-color: #269cdd;" +
                             "-fx-background-radius: 9;" +
@@ -1685,9 +1540,7 @@ public class MyAppointmentsView extends BaseView {
             textLabel.setTextFill(
                     Color.WHITE
             );
-
         } else {
-
             button.setStyle(
                     "-fx-background-color: transparent;" +
                             "-fx-padding: 0 14;"
@@ -1705,16 +1558,12 @@ public class MyAppointmentsView extends BaseView {
         return button;
     }
 
-    // =============================================================
-    // STATUS BADGE
-    // =============================================================
-
+    //creates a coloured status badge
     private Label statusBadge(
             String text,
             String background,
             String foreground
     ) {
-
         Label badge =
                 new Label(text);
 
@@ -1749,15 +1598,11 @@ public class MyAppointmentsView extends BaseView {
         return badge;
     }
 
-    // =============================================================
-    // INFO BLOCK
-    // =============================================================
-
+    //creates a small block with a heading and a value
     private VBox infoBlock(
             String heading,
             String value
     ) {
-
         VBox box =
                 new VBox(4);
 
@@ -1799,14 +1644,10 @@ public class MyAppointmentsView extends BaseView {
         return box;
     }
 
-    // =============================================================
-    // HELPERS
-    // =============================================================
-
+    //creates an empty spacer of the given height
     private Region createHeight(
             double height
     ) {
-
         Region region =
                 new Region();
 
@@ -1815,10 +1656,10 @@ public class MyAppointmentsView extends BaseView {
         return region;
     }
 
+    //creates an empty spacer of the given width
     private Region createWidth(
             double width
     ) {
-
         Region region =
                 new Region();
 
@@ -1827,12 +1668,7 @@ public class MyAppointmentsView extends BaseView {
         return region;
     }
 
-    // =============================================================
-    // APPOINTMENT MODEL
-    // =============================================================
-
     public static class Appointment {
-
         private final SimpleStringProperty doctor;
         private final SimpleStringProperty date;
         private final SimpleStringProperty time;
@@ -1844,7 +1680,6 @@ public class MyAppointmentsView extends BaseView {
                 String time,
                 String status
         ) {
-
             this.doctor =
                     new SimpleStringProperty(
                             doctor

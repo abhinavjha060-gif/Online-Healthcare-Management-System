@@ -12,21 +12,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-/**
- * Runs database work off the JavaFX Application Thread.
- * <ul>
- *   <li>a daemon pool of 4 threads (it never keeps the JVM alive)</li>
- *   <li>each job is a JavaFX {@link Task}; its callbacks run on the FX thread, so the
- *       screens only touch the UI inside {@code onSuccess} / {@code onError}</li>
- *   <li>the given nodes (buttons) are disabled while the job runs and restored afterwards</li>
- *   <li>{@link #busyProperty()} is true while any job runs - BaseView shows a spinner for it</li>
- * </ul>
- * Why Task and not Platform.runLater: runLater only hops back to the UI thread, it does not
- * run anything in the background; Task gives a background call plus succeeded/failed
- * callbacks on the UI thread, cancellation and progress.
- */
 public final class AsyncRunner {
-
     private static final int THREADS = 4;
     private static final AtomicInteger THREAD_NUMBER = new AtomicInteger(1);
 
@@ -36,27 +22,20 @@ public final class AsyncRunner {
         return t;
     });
 
-    /** Only read and written on the FX thread. */
     private static final ReadOnlyBooleanWrapper BUSY = new ReadOnlyBooleanWrapper(false);
     private static int running = 0;
 
     private AsyncRunner() { }
 
-    /** A background job with no result. */
     @FunctionalInterface
     public interface Job {
+        //the work a background job has to do
         void run() throws Exception;
     }
 
-    /**
-     * @param work      runs on a pool thread - database / service calls only, never UI code
-     * @param onSuccess runs on the FX thread with the result (may be null)
-     * @param onError   runs on the FX thread when the work threw (may be null = print only)
-     * @param disable   nodes disabled while the work runs
-     */
+    //runs work on a background thread and calls back on the UI thread with the result
     public static <T> Task<T> run(Callable<T> work, Consumer<T> onSuccess,
                                   Consumer<Throwable> onError, Node... disable) {
-
         Task<T> task = new Task<>() {
             @Override
             protected T call() throws Exception {
@@ -110,7 +89,7 @@ public final class AsyncRunner {
         return task;
     }
 
-    /** Convenience for jobs without a result (a separate name avoids ambiguous lambdas). */
+    //runs a job with no result on a background thread
     public static Task<Void> runJob(Job job, Runnable onSuccess,
                                  Consumer<Throwable> onError, Node... disable) {
         return run(() -> {
@@ -127,7 +106,7 @@ public final class AsyncRunner {
         return BUSY.getReadOnlyProperty();
     }
 
-    /** Called from Main.stop(): lets running jobs finish their statement, accepts nothing new. */
+    //stops the background thread pool when the app closes
     public static void shutdown() {
         POOL.shutdownNow();
     }

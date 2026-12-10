@@ -5,9 +5,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** One appointment as the DOCTOR sees it (with the patient's name). */
 public class PatientAppointment {
-
     private final int appointmentId;
     private final int patientId;
     private final String patientName;

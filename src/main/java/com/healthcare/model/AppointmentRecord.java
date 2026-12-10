@@ -5,9 +5,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-// One appointment row, joined with the doctor's name and speciality. 
 public class AppointmentRecord {
-
     private final int appointmentId;
     private final String doctorName;
     private final String specialization;
@@ -44,17 +42,14 @@ public class AppointmentRecord {
     public String getReason()         { return reason; }
     public boolean isRated()          { return rated; }
 
-    // e.g. 02/10/2026  
     public String getDateDisplay() {
         return date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ENGLISH));
     }
 
-    // e.g. 2 October 2026  
     public String getLongDate() {
         return date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
     }
 
-    // e.g. 10:00 AM  
     public String getTimeDisplay() {
         return time.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH));
     }

@@ -12,21 +12,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-/**
- * DAO for the `users` and `patients` tables.
- * Passwords are never hashed or compared here: AuthService does that in Java with PBKDF2
- * and this class only stores / loads the finished hash text.
- */
 public class UserDAO extends BaseDAO {
-
-    /** Everything AuthService needs to check a login. */
     public static class LoginRow {
         public final int userId;
         public final String fullName;
         public final String email;
         public final String role;
         public final String passwordHash;
-        public final LocalDateTime lockedUntil;   // null = not locked
+        public final LocalDateTime lockedUntil;
         public final boolean mustChangePassword;
 
         public LoginRow(int userId, String fullName, String email, String role,
@@ -41,7 +34,7 @@ public class UserDAO extends BaseDAO {
         }
     }
 
-    /** Active user with this e-mail and role (password NOT compared here). */
+    //finds an active user by email and role
     public Optional<LoginRow> findForLogin(String email, String role) throws DataAccessException {
         String sql = "SELECT user_id, full_name, email, role, password_hash, locked_until, must_change_password "
                 + "FROM users WHERE email = ? AND role = ? AND status = 'Active'";
@@ -56,7 +49,7 @@ public class UserDAO extends BaseDAO {
         });
     }
 
-    /** Active user with this e-mail, any role (used by the password reset). */
+    //finds an active user by email
     public Optional<LoginRow> findActiveByEmail(String email) throws DataAccessException {
         String sql = "SELECT user_id, full_name, email, role, password_hash, locked_until, must_change_password "
                 + "FROM users WHERE email = ? AND status = 'Active'";
@@ -70,6 +63,7 @@ public class UserDAO extends BaseDAO {
         });
     }
 
+    //finds a user by id
     public Optional<LoginRow> findById(int userId) throws DataAccessException {
         String sql = "SELECT user_id, full_name, email, role, password_hash, locked_until, must_change_password "
                 + "FROM users WHERE user_id = ?";
@@ -83,14 +77,7 @@ public class UserDAO extends BaseDAO {
         });
     }
 
-    /**
-     * Counts one more failed login. When the counter reaches {@code maxAttempts} the account is
-     * locked until {@code lockedUntil} and the counter starts again from zero.
-     * Read-modify-write inside one transaction with the row locked, so parallel attempts cannot
-     * slip past the limit.
-     *
-     * @return true when this failure locked the account
-     */
+    //counts a failed login and locks the account after too many
     public boolean recordFailure(int userId, int maxAttempts, LocalDateTime lockedUntil) throws DataAccessException {
         return inTransaction(con -> {
             int attempts;
@@ -124,7 +111,7 @@ public class UserDAO extends BaseDAO {
         });
     }
 
-    /** Successful login: counter back to zero, lock removed, optionally a stronger hash saved. */
+    //resets the failed login counter after a successful login
     public void recordSuccess(int userId, String upgradedHash) throws DataAccessException {
         execute(con -> {
             if (upgradedHash == null) {
@@ -146,15 +133,10 @@ public class UserDAO extends BaseDAO {
         });
     }
 
-    /**
-     * Registers a new patient. One row in `users` and one in `patients` in a single TRANSACTION.
-     *
-     * @return true if registered, false if the e-mail already exists
-     */
+    //registers a patient in one transaction, false if the email exists
     public boolean registerPatient(String fullName, String email, String phone, String passwordHash,
                                    LocalDate dob, String gender, String bloodGroup, String address,
                                    String emergencyPhone) throws DataAccessException {
-
         String userSql = "INSERT INTO users (full_name, email, password_hash, phone, role) "
                 + "VALUES (?, ?, ?, ?, 'Patient')";
         String patientSql = "INSERT INTO patients (patient_id, date_of_birth, gender, "
@@ -197,16 +179,12 @@ public class UserDAO extends BaseDAO {
         }
     }
 
-    /**
-     * Stores a new password hash, clears the temporary-password flag and any lock.
-     *
-     * @return true if one user was updated
-     */
+    //saves a new password hash
     public boolean updatePassword(int userId, String passwordHash, boolean mustChange) throws DataAccessException {
         return execute(con -> setPassword(con, userId, passwordHash, mustChange));
     }
 
-    /** Same, inside a transaction the caller already owns. */
+    //saves a new password inside the caller's transaction
     static boolean setPassword(Connection con, int userId, String passwordHash, boolean mustChange)
             throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
@@ -219,6 +197,7 @@ public class UserDAO extends BaseDAO {
         }
     }
 
+    //converts one result row into a login row
     private static LoginRow mapLogin(ResultSet rs) throws SQLException {
         Timestamp locked = rs.getTimestamp("locked_until");
         return new LoginRow(rs.getInt("user_id"), rs.getString("full_name"), rs.getString("email"),

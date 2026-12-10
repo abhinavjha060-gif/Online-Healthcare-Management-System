@@ -9,12 +9,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** DAO for the doctor's side of appointments. */
 public class DoctorAppointmentDAO extends BaseDAO {
-
     private final AuditDAO audit = new AuditDAO();
 
-    /** All appointments of one doctor (JOIN with users to get the patient's name). */
+    //returns all appointments of a doctor
     public List<PatientAppointment> getForDoctor(int doctorId) throws DataAccessException {
         String sql = "SELECT a.appointment_id, a.patient_id, u.full_name, "
                 + "a.appointment_date, a.appointment_time, a.reason, a.status "
@@ -39,19 +37,19 @@ public class DoctorAppointmentDAO extends BaseDAO {
         });
     }
 
-    /** Pending -> Confirmed. Returns true if one row changed. */
+    //confirms a pending appointment
     public boolean confirm(int appointmentId, int doctorId) throws DataAccessException {
         return changeStatus(appointmentId, doctorId, "Confirmed", "'Pending'");
     }
 
-    /** Pending/Confirmed -> Cancelled. Returns true if one row changed. */
+    //cancels an appointment
     public boolean cancel(int appointmentId, int doctorId) throws DataAccessException {
         return changeStatus(appointmentId, doctorId, "Cancelled", "'Pending','Confirmed'");
     }
 
+    //changes the status when the current status allows it
     private boolean changeStatus(int appointmentId, int doctorId, String newStatus, String allowedFrom)
             throws DataAccessException {
-
         String sql = "UPDATE appointments SET status = ? WHERE appointment_id = ? AND doctor_id = ? "
                 + "AND status IN (" + allowedFrom + ")";
         boolean changed = execute(con -> {
@@ -69,20 +67,18 @@ public class DoctorAppointmentDAO extends BaseDAO {
         return changed;
     }
 
-    /**
-     * Confirmed -> Completed AND saves a medical record, in ONE transaction. If either step
-     * fails, nothing is saved. The record is written through MedicalRecordDAO so it is encrypted.
-     */
+    //completes the visit and saves the diagnosis and prescription
     public boolean complete(int appointmentId, int doctorId, int patientId,
                             String diagnosis, String prescription) throws DataAccessException {
-
         boolean done = inTransaction(con -> {
             int changed;
             try (PreparedStatement ps = con.prepareStatement(
                     "UPDATE appointments SET status = 'Completed' "
-                            + "WHERE appointment_id = ? AND doctor_id = ? AND status = 'Confirmed'")) {
+                            + "WHERE appointment_id = ? AND doctor_id = ? AND patient_id = ? "
+                            + "AND status = 'Confirmed'")) {
                 ps.setInt(1, appointmentId);
                 ps.setInt(2, doctorId);
+                ps.setInt(3, patientId);
                 changed = ps.executeUpdate();
             }
             if (changed != 1) {

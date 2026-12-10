@@ -7,10 +7,7 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 
-/** DAO for the `feedback` table. */
 public class FeedbackDAO extends BaseDAO {
-
-    /** One row of the doctor's feedback table. */
     public static class FeedbackItem {
         public final String patientName;
         public final int rating;
@@ -23,13 +20,9 @@ public class FeedbackDAO extends BaseDAO {
         }
     }
 
-    /** Result of trying to save a feedback. */
     public enum Result { SAVED, ALREADY_GIVEN, NOT_ALLOWED }
 
-    /**
-     * Saves feedback for a COMPLETED appointment of this patient. The doctor is taken from the
-     * appointment itself (INSERT ... SELECT), so a patient cannot rate a different doctor.
-     */
+    //saves a patient's rating for a completed appointment
     public Result submit(int appointmentId, int patientId, int rating, String comments) throws DataAccessException {
         String sql = "INSERT INTO feedback (appointment_id, patient_id, doctor_id, rating, comments) "
                 + "SELECT appointment_id, patient_id, doctor_id, ?, ? FROM appointments "
@@ -45,14 +38,14 @@ public class FeedbackDAO extends BaseDAO {
                 }
             });
         } catch (DataAccessException e) {
-            if (e.isDuplicateKey()) {                 // UNIQUE(appointment_id)
+            if (e.isDuplicateKey()) {
                 return Result.ALREADY_GIVEN;
             }
             throw e;
         }
     }
 
-    /** All feedback received by one doctor, newest first. */
+    //returns the feedback written for a doctor
     public List<FeedbackItem> getForDoctor(int doctorId) throws DataAccessException {
         String sql = "SELECT u.full_name, f.rating, f.comments FROM feedback f "
                 + "JOIN users u ON u.user_id = f.patient_id WHERE f.doctor_id = ? "
@@ -72,7 +65,7 @@ public class FeedbackDAO extends BaseDAO {
         });
     }
 
-    /** @return {number of reviews, average rating (0 if none)} using COUNT and AVG */
+    //returns the number of reviews and the average rating
     public double[] getSummary(int doctorId) throws DataAccessException {
         return execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(

@@ -4,7 +4,6 @@ import com.healthcare.model.UserSession;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -17,7 +16,6 @@ import javafx.stage.Stage;
 import java.time.LocalDate;
 
 public class BookAppointmentView extends BaseView {
-
     private final String NAVY = "#12355b";
     private final String BLUE = "#2693df";
     private final String BG = "#f4f8fc";
@@ -27,7 +25,7 @@ public class BookAppointmentView extends BaseView {
     private final com.healthcare.service.BookingService booking = new com.healthcare.service.BookingService();
     private java.util.List<com.healthcare.model.DoctorInfo> loadedDoctors = new java.util.ArrayList<>();
 
-    /** Doctors and the system settings (slot length, booking on/off) are read before the screen opens. */
+    //loads the doctor list before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> {
@@ -41,19 +39,14 @@ public class BookAppointmentView extends BaseView {
         return "MediCare - Book Appointment";
     }
 
+    //builds the book appointment screen
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================================================
-        // SIDEBAR
-        // =========================================================
-
         VBox sidebar = new VBox(8);
         sidebar.setPrefWidth(255);
         sidebar.setPadding(new Insets(25, 15, 20, 15));
         sidebar.setStyle("-fx-background-color: " + NAVY + ";");
 
-        // Logo
         HBox logo = new HBox(12);
         logo.setAlignment(Pos.CENTER_LEFT);
         logo.setPadding(new Insets(0, 10, 20, 10));
@@ -86,7 +79,6 @@ public class BookAppointmentView extends BaseView {
         logoText.getChildren().addAll(medicare, tagline);
         logo.getChildren().addAll(logoIcon, logoText);
 
-        // Profile
         HBox profile = new HBox(10);
         profile.setAlignment(Pos.CENTER_LEFT);
         profile.setPadding(new Insets(12));
@@ -131,7 +123,6 @@ public class BookAppointmentView extends BaseView {
                 profileText
         );
 
-        // Navigation
         Button dashboardBtn = navButton("⌂", "Dashboard", false);
         Button bookBtn = navButton("▣", "Book Appointment", true);
         Button appointmentsBtn = navButton("▤", "My Appointments", false);
@@ -155,10 +146,6 @@ public class BookAppointmentView extends BaseView {
                 spacer,
                 logoutBtn
         );
-
-        // =========================================================
-        // TOP BAR
-        // =========================================================
 
         HBox topBar = new HBox();
         topBar.setAlignment(Pos.CENTER_LEFT);
@@ -194,17 +181,12 @@ public class BookAppointmentView extends BaseView {
                 date
         );
 
-        // =========================================================
-        // MAIN CONTENT
-        // =========================================================
-
         VBox content = new VBox(18);
         content.setPadding(new Insets(25));
         content.setStyle(
                 "-fx-background-color: " + BG + ";"
         );
 
-        // Page heading
         VBox heading = new VBox(4);
 
         Label title = new Label("Find a Doctor & Book Your Visit");
@@ -226,15 +208,7 @@ public class BookAppointmentView extends BaseView {
                 subtitle
         );
 
-        // =========================================================
-        // MAIN TWO-COLUMN AREA
-        // =========================================================
-
         HBox mainArea = new HBox(18);
-
-        // =========================================================
-        // LEFT - FORM
-        // =========================================================
 
         VBox formCard = new VBox(17);
         formCard.setPadding(new Insets(25));
@@ -249,12 +223,10 @@ public class BookAppointmentView extends BaseView {
         ));
         formTitle.setTextFill(Color.web(TEXT));
 
-        // Doctor
         Label doctorLabel = fieldLabel("Select Doctor");
 
         ComboBox<String> doctorBox = new ComboBox<>();
 
-        // doctors come from the database (doctors JOIN users)
         java.util.Map<String, Integer> doctorIds = new java.util.LinkedHashMap<>();
         for (com.healthcare.model.DoctorInfo d : loadedDoctors) {
             doctorIds.put(d.getLabel(), d.getDoctorId());
@@ -266,14 +238,12 @@ public class BookAppointmentView extends BaseView {
         doctorBox.setPrefHeight(45);
         doctorBox.setStyle(fieldStyle());
 
-        // Doctor speciality info
         Label specialityInfo = new Label(
                 "Select a doctor to see available appointment slots."
         );
         specialityInfo.setFont(Font.font("Segoe UI", 11));
         specialityInfo.setTextFill(Color.web(MUTED));
 
-        // Date
         Label dateLabel = fieldLabel("Preferred Date");
 
         DatePicker datePicker = new DatePicker();
@@ -282,7 +252,6 @@ public class BookAppointmentView extends BaseView {
         datePicker.setPrefHeight(45);
         datePicker.setStyle(fieldStyle());
 
-        // Time
         Label timeLabel = fieldLabel("Preferred Time");
 
         ComboBox<String> timeBox = new ComboBox<>();
@@ -291,7 +260,6 @@ public class BookAppointmentView extends BaseView {
         timeBox.setPrefHeight(45);
         timeBox.setStyle(fieldStyle());
 
-        // Reason
         Label reasonLabel = fieldLabel("Reason for Visit");
 
         TextArea reasonArea = new TextArea();
@@ -309,14 +277,12 @@ public class BookAppointmentView extends BaseView {
                         "-fx-font-size: 13;"
         );
 
-        // Notes
         Label note = new Label(
-                "🔒 Your appointment information is securely handled."
+                "Your appointment information is kept private."
         );
         note.setFont(Font.font("Segoe UI", 11));
         note.setTextFill(Color.web("#5f7d99"));
 
-        // Buttons
         HBox buttons = new HBox(12);
         buttons.setAlignment(Pos.CENTER_RIGHT);
 
@@ -359,10 +325,6 @@ public class BookAppointmentView extends BaseView {
                 buttons
         );
 
-        // =========================================================
-        // RIGHT - APPOINTMENT SUMMARY
-        // =========================================================
-
         VBox summaryCard = new VBox(15);
         summaryCard.setPadding(new Insets(22));
         summaryCard.setPrefWidth(320);
@@ -377,7 +339,6 @@ public class BookAppointmentView extends BaseView {
         ));
         summaryTitle.setTextFill(Color.web(TEXT));
 
-        // Doctor icon
         StackPane doctorIcon = new StackPane();
 
         Circle doctorCircle = new Circle(38);
@@ -515,15 +476,10 @@ public class BookAppointmentView extends BaseView {
                 mainArea
         );
 
-        // =========================================================
-        // LIVE SUMMARY
-        // =========================================================
-
-        // show today's date in the summary from the start
         selectedDate.setText(datePicker.getValue().toString());
 
-        // past days cannot be chosen
         datePicker.setDayCellFactory(picker -> new DateCell() {
+            //greys out past dates in the date picker
             @Override
             public void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -534,8 +490,6 @@ public class BookAppointmentView extends BaseView {
             }
         });
 
-        // time slots = doctor's working hours cut by the admin's slot duration,
-        // minus slots already booked (and minus past times for today)
         java.util.function.Consumer<Boolean> loadSlotsFor = jumpToNextFreeDay -> {
             timeBox.getItems().clear();
             timeBox.setValue(null);
@@ -553,7 +507,6 @@ public class BookAppointmentView extends BaseView {
                 minutes = Integer.parseInt(
                         com.healthcare.service.SettingsService.getSlotDuration().replaceAll("\\D", ""));
             } catch (NumberFormatException ignored) {
-                // keep 30 minutes
             }
             if (minutes <= 0) {
                 minutes = 30;
@@ -568,7 +521,6 @@ public class BookAppointmentView extends BaseView {
                 java.util.List<java.time.LocalTime> slots = booking.availableSlots(chosenId, day);
                 LocalDate shown = day;
 
-                // nothing left today (or the doctor is off that day): move to the next day with free times
                 if (slots.isEmpty() && jumpToNextFreeDay) {
                     LocalDate next = booking.nextAvailableDate(chosenId, day);
                     if (next != null) {
@@ -597,11 +549,9 @@ public class BookAppointmentView extends BaseView {
         };
 
         doctorBox.setOnAction(event -> {
-
             String selected = doctorBox.getValue();
 
             if (selected != null) {
-
                 selectedDoctor.setText(selected);
 
                 String[] parts = selected.split(" - ", 2);
@@ -621,7 +571,6 @@ public class BookAppointmentView extends BaseView {
         });
 
         datePicker.setOnAction(event -> {
-
             LocalDate dateValue = datePicker.getValue();
 
             if (dateValue != null) {
@@ -634,7 +583,6 @@ public class BookAppointmentView extends BaseView {
         });
 
         timeBox.setOnAction(event -> {
-
             String time = timeBox.getValue();
 
             if (time != null) {
@@ -642,14 +590,8 @@ public class BookAppointmentView extends BaseView {
             }
         });
 
-        // =========================================================
-        // BOOK APPOINTMENT
-        // =========================================================
-
         bookButton.setOnAction(event -> {
-
             if (doctorBox.getValue() == null) {
-
                 showError(
                         "Please select a doctor first."
                 );
@@ -659,7 +601,6 @@ public class BookAppointmentView extends BaseView {
             }
 
             if (datePicker.getValue() == null) {
-
                 showError(
                         "Please select an appointment date."
                 );
@@ -669,7 +610,6 @@ public class BookAppointmentView extends BaseView {
             }
 
             if (timeBox.getValue() == null) {
-
                 showError(
                         "Please select an available time."
                 );
@@ -679,7 +619,6 @@ public class BookAppointmentView extends BaseView {
             }
 
             if (reasonArea.getText().trim().isEmpty()) {
-
                 showError(
                         "Please enter the reason for your visit."
                 );
@@ -689,16 +628,12 @@ public class BookAppointmentView extends BaseView {
             }
 
             if (!com.healthcare.service.SettingsService.isBookingEnabled()) {
-
                 showError(
                         "Online booking is currently turned off by the administrator."
                 );
                 return;
             }
 
-            // ----------------------------------------------------
-            // SAVE TO DATABASE (background; the unique key decides who gets a contested slot)
-            // ----------------------------------------------------
             int doctorId = doctorIds.get(doctorBox.getValue());
             LocalDate bookingDate = datePicker.getValue();
             java.time.LocalTime bookingTime = java.time.LocalTime.parse(
@@ -726,12 +661,12 @@ public class BookAppointmentView extends BaseView {
                                 + "\n\nYour appointment has been added.");
                         success.showAndWait();
 
-                        new PatientDashboard().show(stage);     // back to the patient dashboard
+                        new PatientDashboard().show(stage);
                     },
                     error -> {
                         if (error instanceof com.healthcare.exception.SlotUnavailableException) {
                             showError(error.getMessage());
-                            loadSlotsFor.accept(false);         // show the times that are still free
+                            loadSlotsFor.accept(false);
                         } else {
                             showError("Database error: " + error.getMessage());
                         }
@@ -739,12 +674,7 @@ public class BookAppointmentView extends BaseView {
                     bookButton);
         });
 
-        // =========================================================
-        // NAVIGATION
-        // =========================================================
-
         dashboardBtn.setOnAction(event -> {
-
             PatientDashboard dashboard =
                     new PatientDashboard();
 
@@ -752,7 +682,6 @@ public class BookAppointmentView extends BaseView {
         });
 
         backButton.setOnAction(event -> {
-
             PatientDashboard dashboard =
                     new PatientDashboard();
 
@@ -760,7 +689,6 @@ public class BookAppointmentView extends BaseView {
         });
 
         appointmentsBtn.setOnAction(event -> {
-
             MyAppointmentsView view =
                     new MyAppointmentsView();
 
@@ -768,7 +696,6 @@ public class BookAppointmentView extends BaseView {
         });
 
         historyBtn.setOnAction(event -> {
-
             MedicalHistoryView view =
                     new MedicalHistoryView();
 
@@ -776,7 +703,6 @@ public class BookAppointmentView extends BaseView {
         });
 
         profileBtn.setOnAction(event -> {
-
             ProfileView view =
                     new ProfileView();
 
@@ -790,10 +716,6 @@ public class BookAppointmentView extends BaseView {
 
             loginView.show(stage);
         });
-
-        // =========================================================
-        // ROOT + SCROLL
-        // =========================================================
 
         ScrollPane scrollPane =
                 new ScrollPane(content);
@@ -820,16 +742,12 @@ public class BookAppointmentView extends BaseView {
         return root;
     }
 
-    // =============================================================
-    // SIDEBAR BUTTON
-    // =============================================================
-
+    //creates a sidebar navigation button
     private Button navButton(
             String icon,
             String text,
             boolean active
     ) {
-
         Label iconLabel = new Label(icon);
         iconLabel.setFont(Font.font(
                 "Segoe UI",
@@ -860,7 +778,6 @@ public class BookAppointmentView extends BaseView {
         button.setAlignment(Pos.CENTER_LEFT);
 
         if (active) {
-
             button.setStyle(
                     "-fx-background-color: #269cdd;" +
                             "-fx-background-radius: 9;" +
@@ -869,9 +786,7 @@ public class BookAppointmentView extends BaseView {
 
             iconLabel.setTextFill(Color.WHITE);
             textLabel.setTextFill(Color.WHITE);
-
         } else {
-
             button.setStyle(
                     "-fx-background-color: transparent;" +
                             "-fx-padding: 0 14;"
@@ -889,12 +804,8 @@ public class BookAppointmentView extends BaseView {
         return button;
     }
 
-    // =============================================================
-    // LABEL
-    // =============================================================
-
+    //creates a small label above a form field
     private Label fieldLabel(String text) {
-
         Label label = new Label(text);
 
         label.setFont(Font.font(
@@ -908,12 +819,8 @@ public class BookAppointmentView extends BaseView {
         return label;
     }
 
-    // =============================================================
-    // FIELD STYLE
-    // =============================================================
-
+    //returns the css style used by form fields
     private String fieldStyle() {
-
         return
                 "-fx-background-color: white;" +
                         "-fx-border-color: #d7e1eb;" +
@@ -922,12 +829,8 @@ public class BookAppointmentView extends BaseView {
                         "-fx-font-size: 13;";
     }
 
-    // =============================================================
-    // CARD STYLE
-    // =============================================================
-
+    //returns the css style used by cards
     private String cardStyle() {
-
         return
                 "-fx-background-color: white;" +
                         "-fx-background-radius: 14;" +
@@ -938,12 +841,8 @@ public class BookAppointmentView extends BaseView {
                         ");";
     }
 
-    // =============================================================
-    // ERROR
-    // =============================================================
-
+    //shows an error alert
     private void showError(String message) {
-
         Alert alert = new Alert(
                 Alert.AlertType.ERROR
         );
@@ -958,8 +857,8 @@ public class BookAppointmentView extends BaseView {
         alert.showAndWait();
     }
 
+    //creates an empty spacer of the given height
     private Region createHeight(double height) {
-
         Region region = new Region();
 
         region.setPrefHeight(height);
@@ -967,8 +866,8 @@ public class BookAppointmentView extends BaseView {
         return region;
     }
 
+    //creates an empty spacer of the given width
     private Region createWidth(double width) {
-
         Region region = new Region();
 
         region.setPrefWidth(width);

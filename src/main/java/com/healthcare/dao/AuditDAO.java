@@ -10,12 +10,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Append-only history in the audit_log table: who did what, when, and whether it worked.
- * Clinical CONTENT is never written here - only ids and short labels.
- */
 public class AuditDAO extends BaseDAO {
-
     public static final String LOGIN_SUCCESS       = "LOGIN_SUCCESS";
     public static final String LOGIN_FAILURE       = "LOGIN_FAILURE";
     public static final String RECORD_READ         = "RECORD_READ";
@@ -27,7 +22,6 @@ public class AuditDAO extends BaseDAO {
     public static final String ACCESS_DENIED       = "ACCESS_DENIED";
     public static final String USER_ADMIN          = "USER_ADMIN";
 
-    /** One line of the log (used by tests and by an admin report). */
     public static class Entry {
         public final Integer userId;
         public final String action;
@@ -46,9 +40,9 @@ public class AuditDAO extends BaseDAO {
         }
     }
 
+    //writes one audit entry
     public void log(Integer userId, String email, String action, String entity,
                     String entityId, String details, boolean success) throws DataAccessException {
-
         execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(
                     "INSERT INTO audit_log (user_id, user_email, action, entity, entity_id, details, success) "
@@ -70,20 +64,14 @@ public class AuditDAO extends BaseDAO {
         });
     }
 
-    /** Logs for a known acting user. */
+    //writes one audit entry for the given user
     public void log(User actor, String action, String entity, String entityId,
                     String details, boolean success) throws DataAccessException {
         log(actor == null ? null : actor.getUserId(), actor == null ? null : actor.getEmail(),
                 action, entity, entityId, details, success);
     }
 
-    /** Logs for whoever is logged in right now (admin screens that carry no user parameter). */
-    public void logCurrent(String action, String entity, String entityId,
-                           String details, boolean success) throws DataAccessException {
-        log(UserSession.getCurrentUser(), action, entity, entityId, details, success);
-    }
-
-    /** Never throws: a failing audit write must not break the action (or hide an access-denied error). */
+    //writes an audit entry and ignores any failure
     public void logQuietly(User actor, String action, String entity, String entityId,
                            String details, boolean success) {
         try {
@@ -93,11 +81,12 @@ public class AuditDAO extends BaseDAO {
         }
     }
 
+    //writes an audit entry for the logged-in user, ignoring any failure
     public void logCurrentQuietly(String action, String entity, String entityId, String details) {
         logQuietly(UserSession.getCurrentUser(), action, entity, entityId, details, true);
     }
 
-    /** Newest entries first. */
+    //returns the latest audit entries
     public List<Entry> recent(int limit) throws DataAccessException {
         return execute(con -> {
             List<Entry> list = new ArrayList<>();
@@ -114,7 +103,7 @@ public class AuditDAO extends BaseDAO {
         });
     }
 
-    /** Number of entries with this action (and, when given, this user). */
+    //counts audit entries of an action, optionally for one user
     public int count(String action, Integer userId) throws DataAccessException {
         return execute(con -> {
             String sql = "SELECT COUNT(*) FROM audit_log WHERE action = ?"
@@ -132,6 +121,7 @@ public class AuditDAO extends BaseDAO {
         });
     }
 
+    //cuts a text to a maximum length
     private static String cut(String s, int max) {
         return s == null ? null : (s.length() <= max ? s : s.substring(0, max));
     }

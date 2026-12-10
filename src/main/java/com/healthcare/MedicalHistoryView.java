@@ -6,7 +6,6 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -17,7 +16,6 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class MedicalHistoryView extends BaseView {
-
     private final String NAVY = "#12355b";
     private final String BLUE = "#2693df";
     private final String BG = "#f4f8fc";
@@ -29,15 +27,10 @@ public class MedicalHistoryView extends BaseView {
         return "MediCare - Medical History";
     }
 
+    //builds the medical history screen
     @Override
     protected Parent build(Stage stage) {
-
-        // the patient's medical records come from the database
         java.util.List<MedicalRecord> allRecords = loadRecords();
-
-        // =========================================================
-        // SIDEBAR
-        // =========================================================
 
         VBox sidebar = new VBox(8);
 
@@ -50,10 +43,6 @@ public class MedicalHistoryView extends BaseView {
         sidebar.setStyle(
                 "-fx-background-color: " + NAVY + ";"
         );
-
-        // =========================================================
-        // LOGO
-        // =========================================================
 
         HBox logo = new HBox(12);
 
@@ -127,10 +116,6 @@ public class MedicalHistoryView extends BaseView {
                 logoIcon,
                 logoText
         );
-
-        // =========================================================
-        // PROFILE
-        // =========================================================
 
         HBox profile = new HBox(10);
 
@@ -215,10 +200,6 @@ public class MedicalHistoryView extends BaseView {
                 profileInfo
         );
 
-        // =========================================================
-        // NAVIGATION
-        // =========================================================
-
         Button dashboardBtn =
                 navButton(
                         "⌂",
@@ -281,10 +262,6 @@ public class MedicalHistoryView extends BaseView {
                 sidebarSpacer,
                 logoutBtn
         );
-
-        // =========================================================
-        // TOP BAR
-        // =========================================================
 
         HBox topBar =
                 new HBox();
@@ -379,10 +356,6 @@ public class MedicalHistoryView extends BaseView {
                 date
         );
 
-        // =========================================================
-        // MAIN CONTENT
-        // =========================================================
-
         VBox content =
                 new VBox(20);
 
@@ -393,10 +366,6 @@ public class MedicalHistoryView extends BaseView {
         content.setStyle(
                 "-fx-background-color: " + BG + ";"
         );
-
-        // =========================================================
-        // PATIENT SUMMARY
-        // =========================================================
 
         HBox patientCard =
                 new HBox();
@@ -561,10 +530,6 @@ public class MedicalHistoryView extends BaseView {
                 recordStat
         );
 
-        // =========================================================
-        // INFORMATION CARDS
-        // =========================================================
-
         HBox stats =
                 new HBox(15);
 
@@ -585,10 +550,6 @@ public class MedicalHistoryView extends BaseView {
                         "Most recent records"
                 )
         );
-
-        // =========================================================
-        // SEARCH BAR
-        // =========================================================
 
         HBox searchBar =
                 new HBox(12);
@@ -626,7 +587,7 @@ public class MedicalHistoryView extends BaseView {
 
         Label privacy =
                 new Label(
-                        "🔒 Your medical records are private"
+                        "Your medical records are private"
                 );
 
         privacy.setFont(
@@ -645,10 +606,6 @@ public class MedicalHistoryView extends BaseView {
                 searchSpacer,
                 privacy
         );
-
-        // =========================================================
-        // MEDICAL RECORD CARD
-        // =========================================================
 
         VBox recordCard =
                 new VBox(15);
@@ -738,10 +695,6 @@ public class MedicalHistoryView extends BaseView {
                 recordCount
         );
 
-        // =========================================================
-        // TABLE
-        // =========================================================
-
         TableView<MedicalRecord> table =
                 new TableView<>();
 
@@ -757,7 +710,6 @@ public class MedicalHistoryView extends BaseView {
                         "-fx-border-radius: 8;"
         );
 
-        // DATE
         TableColumn<MedicalRecord, String>
                 dateColumn =
                 new TableColumn<>("Date");
@@ -768,7 +720,6 @@ public class MedicalHistoryView extends BaseView {
                                 .dateProperty()
         );
 
-        // DOCTOR
         TableColumn<MedicalRecord, String>
                 doctorColumn =
                 new TableColumn<>("Doctor");
@@ -779,7 +730,6 @@ public class MedicalHistoryView extends BaseView {
                                 .doctorProperty()
         );
 
-        // DIAGNOSIS
         TableColumn<MedicalRecord, String>
                 diagnosisColumn =
                 new TableColumn<>("Diagnosis");
@@ -790,7 +740,6 @@ public class MedicalHistoryView extends BaseView {
                                 .diagnosisProperty()
         );
 
-        // TREATMENT
         TableColumn<MedicalRecord, String>
                 treatmentColumn =
                 new TableColumn<>("Treatment");
@@ -801,19 +750,16 @@ public class MedicalHistoryView extends BaseView {
                                 .treatmentProperty()
         );
 
-        // ACTION
         TableColumn<MedicalRecord, Void>
                 actionColumn =
                 new TableColumn<>("Action");
 
         actionColumn.setCellFactory(column ->
                 new TableCell<>() {
-
                     private final Button viewButton =
                             new Button("View Details");
 
                     {
-
                         viewButton.setPrefHeight(29);
 
                         viewButton.setStyle(
@@ -825,7 +771,6 @@ public class MedicalHistoryView extends BaseView {
                         );
 
                         viewButton.setOnAction(event -> {
-
                             MedicalRecord record =
                                     getTableView()
                                             .getItems()
@@ -835,23 +780,20 @@ public class MedicalHistoryView extends BaseView {
                         });
                     }
 
+                    //draws the view button in a table row
                     @Override
                     protected void updateItem(
                             Void item,
                             boolean empty
                     ) {
-
                         super.updateItem(
                                 item,
                                 empty
                         );
 
                         if (empty) {
-
                             setGraphic(null);
-
                         } else {
-
                             setGraphic(
                                     viewButton
                             );
@@ -870,13 +812,8 @@ public class MedicalHistoryView extends BaseView {
 
         table.getItems().addAll(allRecords);
 
-        // =========================================================
-        // SEARCH FUNCTIONALITY
-        // =========================================================
-
         searchField.textProperty().addListener(
                 (observable, oldValue, newValue) -> {
-
                     String search =
                             newValue
                                     .trim()
@@ -885,7 +822,6 @@ public class MedicalHistoryView extends BaseView {
                     table.getItems().setAll(allRecords);
 
                     if (!search.isEmpty()) {
-
                         table.getItems().removeIf(
                                 record ->
                                         !record
@@ -914,10 +850,6 @@ public class MedicalHistoryView extends BaseView {
                 recordHeader,
                 table
         );
-
-        // =========================================================
-        // BOTTOM INFORMATION
-        // =========================================================
 
         HBox infoBox =
                 new HBox();
@@ -975,10 +907,6 @@ public class MedicalHistoryView extends BaseView {
                 infoText
         );
 
-        // =========================================================
-        // ADD CONTENT
-        // =========================================================
-
         content.getChildren().addAll(
                 patientCard,
                 stats,
@@ -987,12 +915,7 @@ public class MedicalHistoryView extends BaseView {
                 infoBox
         );
 
-        // =========================================================
-        // NAVIGATION
-        // =========================================================
-
         dashboardBtn.setOnAction(event -> {
-
             PatientDashboard dashboard =
                     new PatientDashboard();
 
@@ -1000,7 +923,6 @@ public class MedicalHistoryView extends BaseView {
         });
 
         bookBtn.setOnAction(event -> {
-
             BookAppointmentView bookView =
                     new BookAppointmentView();
 
@@ -1008,7 +930,6 @@ public class MedicalHistoryView extends BaseView {
         });
 
         appointmentsBtn.setOnAction(event -> {
-
             MyAppointmentsView appointmentView =
                     new MyAppointmentsView();
 
@@ -1016,7 +937,6 @@ public class MedicalHistoryView extends BaseView {
         });
 
         profileBtn.setOnAction(event -> {
-
             ProfileView profileView =
                     new ProfileView();
 
@@ -1030,10 +950,6 @@ public class MedicalHistoryView extends BaseView {
 
             loginView.show(stage);
         });
-
-        // =========================================================
-        // SCROLL PANE
-        // =========================================================
 
         ScrollPane scrollPane =
                 new ScrollPane(content);
@@ -1053,10 +969,6 @@ public class MedicalHistoryView extends BaseView {
                         "-fx-border-color: transparent;"
         );
 
-        // =========================================================
-        // ROOT
-        // =========================================================
-
         BorderPane root =
                 new BorderPane();
 
@@ -1064,23 +976,15 @@ public class MedicalHistoryView extends BaseView {
         root.setTop(topBar);
         root.setCenter(scrollPane);
 
-        // =========================================================
-        // SCENE
-        // =========================================================
-
         return root;
     }
 
-    // =============================================================
-    // STAT CARD
-    // =============================================================
-
+    //creates one statistic card
     private HBox statCard(
             String number,
             String title,
             String subtitle
     ) {
-
         HBox card =
                 new HBox(12);
 
@@ -1196,16 +1100,12 @@ public class MedicalHistoryView extends BaseView {
         return card;
     }
 
-    // =============================================================
-    // SIDEBAR BUTTON
-    // =============================================================
-
+    //creates a sidebar navigation button
     private Button navButton(
             String icon,
             String text,
             boolean active
     ) {
-
         Label iconLabel =
                 new Label(icon);
 
@@ -1257,7 +1157,6 @@ public class MedicalHistoryView extends BaseView {
         );
 
         if (active) {
-
             button.setStyle(
                     "-fx-background-color: #269cdd;" +
                             "-fx-background-radius: 9;" +
@@ -1271,9 +1170,7 @@ public class MedicalHistoryView extends BaseView {
             textLabel.setTextFill(
                     Color.WHITE
             );
-
         } else {
-
             button.setStyle(
                     "-fx-background-color: transparent;" +
                             "-fx-padding: 0 14;"
@@ -1291,20 +1188,17 @@ public class MedicalHistoryView extends BaseView {
         return button;
     }
 
-    // =============================================================
-    // LOAD FROM DATABASE
-    // =============================================================
     private java.util.List<com.healthcare.dao.MedicalRecordDAO.RecordItem> loadedItems = new java.util.ArrayList<>();
 
-    /** Reads the (decrypted) history in the background before the screen is built. */
+    //loads the medical records before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> loadedItems = new com.healthcare.service.RecordService()
                 .historyOf(UserSession.getCurrentUser(), UserSession.getUserId());
     }
 
+    //returns the loaded medical records
     private java.util.List<MedicalRecord> loadRecords() {
-
         java.util.List<MedicalRecord> list = new java.util.ArrayList<>();
 
         for (com.healthcare.dao.MedicalRecordDAO.RecordItem item : loadedItems) {
@@ -1314,14 +1208,10 @@ public class MedicalHistoryView extends BaseView {
         return list;
     }
 
-    // =============================================================
-    // VIEW DETAILS
-    // =============================================================
-
+    //shows the details of one record
     private void showDetails(
             MedicalRecord record
     ) {
-
         Alert alert =
                 new Alert(
                         Alert.AlertType.INFORMATION
@@ -1352,14 +1242,10 @@ public class MedicalHistoryView extends BaseView {
         alert.showAndWait();
     }
 
-    // =============================================================
-    // HELPERS
-    // =============================================================
-
+    //creates an empty spacer of the given height
     private Region createHeight(
             double height
     ) {
-
         Region region =
                 new Region();
 
@@ -1368,10 +1254,10 @@ public class MedicalHistoryView extends BaseView {
         return region;
     }
 
+    //creates an empty spacer of the given width
     private Region createWidth(
             double width
     ) {
-
         Region region =
                 new Region();
 
@@ -1380,12 +1266,7 @@ public class MedicalHistoryView extends BaseView {
         return region;
     }
 
-    // =============================================================
-    // MEDICAL RECORD MODEL
-    // =============================================================
-
     public static class MedicalRecord {
-
         private final SimpleStringProperty date;
         private final SimpleStringProperty doctor;
         private final SimpleStringProperty diagnosis;
@@ -1397,7 +1278,6 @@ public class MedicalHistoryView extends BaseView {
                 String diagnosis,
                 String treatment
         ) {
-
             this.date =
                     new SimpleStringProperty(date);
 

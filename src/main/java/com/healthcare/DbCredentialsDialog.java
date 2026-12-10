@@ -3,7 +3,6 @@ package com.healthcare;
 import com.healthcare.database.DatabaseConnection;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -18,19 +17,11 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-/**
- * First-run dialog: asks for the MySQL host, port, user and password.
- * The login is tested on a background task and the dialog STAYS OPEN until the test works (or the
- * user cancels). Working values are saved to ~/.medicare/db.properties, so nothing has to be
- * edited inside the program folder.
- */
 public final class DbCredentialsDialog {
-
     private DbCredentialsDialog() { }
 
-    /** @return true when working credentials were saved, false when the user cancelled */
+    //shows the database login dialog, returns true if working details were saved
     public static boolean ask(Stage owner, String reason) {
-
         Dialog<Boolean> dialog = new Dialog<>();
         dialog.setTitle("MediCare - Database login");
         dialog.setHeaderText("MediCare needs a MySQL account");
@@ -76,7 +67,6 @@ public final class DbCredentialsDialog {
         dialog.getDialogPane().getButtonTypes().addAll(connectType, ButtonType.CANCEL);
         Button connect = (Button) dialog.getDialogPane().lookupButton(connectType);
 
-        // keep the dialog open: test first, close only when the login works
         connect.addEventFilter(ActionEvent.ACTION, event -> {
             event.consume();
 
@@ -99,7 +89,7 @@ public final class DbCredentialsDialog {
             status.setText("Testing the login...");
 
             AsyncRunner.runJob(() -> {
-                DatabaseConnection.testServer(h, portNumber, u, p);              // throws when it fails
+                DatabaseConnection.testServer(h, portNumber, u, p);
                 try {
                     DatabaseConnection.saveUserConfig(h, portNumber, u, p);
                 } catch (IOException e) {
@@ -118,6 +108,7 @@ public final class DbCredentialsDialog {
         return dialog.showAndWait().orElse(false);
     }
 
+    //reads the host from the configured database url
     private static String hostFromUrl() {
         String url = DatabaseConnection.getUrl();
         int start = url.indexOf("//");
@@ -129,6 +120,7 @@ public final class DbCredentialsDialog {
         return hostPort.contains(":") ? hostPort.substring(0, hostPort.indexOf(':')) : hostPort;
     }
 
+    //reads the port from the configured database url
     private static String portFromUrl() {
         String url = DatabaseConnection.getUrl();
         int start = url.indexOf("//");
@@ -139,5 +131,4 @@ public final class DbCredentialsDialog {
         String hostPort = rest.contains("/") ? rest.substring(0, rest.indexOf('/')) : rest;
         return hostPort.contains(":") ? hostPort.substring(hostPort.indexOf(':') + 1) : "3306";
     }
-
 }

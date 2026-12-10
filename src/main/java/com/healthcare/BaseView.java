@@ -12,41 +12,28 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/**
- * Parent of every screen (template method pattern).
- * <p>{@link #show(Stage)} is final and always runs the same steps:
- * <ol>
- *   <li>{@link #loader()} - optional database work, run on a background thread while a spinner is shown</li>
- *   <li>{@link #build(Stage)} - builds the controls on the FX thread from the loaded data (no database access here)</li>
- *   <li>{@link #title()} - window title</li>
- *   <li>{@link #onShown()} - hook for things that start once the screen is visible</li>
- * </ol>
- * Subclasses only fill in the steps; they cannot change the order. A small spinner in the corner
- * shows whenever an {@link AsyncRunner} job is running.
- */
 public abstract class BaseView {
-
-    /** Builds the screen. Runs on the FX thread; must not touch the database. */
+    //builds the content of the screen
     protected abstract Parent build(Stage stage);
 
-    /** Window title. */
+    //returns the window title of the screen
     protected abstract String title();
 
-    /** Called after the screen is on the stage. */
+    //hook that runs after the screen is shown
     protected void onShown() { }
 
-    /** Optional stylesheets for this screen (none by default). */
+    //returns the stylesheets used by the screen
     protected String[] stylesheets() {
         return new String[0];
     }
 
-    /** Database work needed before build(); null = nothing to load. Runs on a pool thread. */
+    //returns the data loading job that runs before the screen is built
     protected AsyncRunner.Job loader() {
         return null;
     }
 
+    //loads the data in the background and then shows the screen
     public final void show(Stage stage) {
-
         updateSessionTimer(stage);
 
         AsyncRunner.Job job = loader();
@@ -55,7 +42,6 @@ public abstract class BaseView {
             return;
         }
 
-        // loading shell: the window stays responsive while the data comes in
         ProgressIndicator big = new ProgressIndicator();
         big.setMaxSize(60, 60);
         Label text = new Label("Loading...");
@@ -67,7 +53,7 @@ public abstract class BaseView {
 
         AsyncRunner.runJob(job, () -> {
             if (stage.getScene() == null || stage.getScene().getRoot() != shell) {
-                return;                      // the user already went somewhere else
+                return;
             }
             display(stage, build(stage));
         }, error -> {
@@ -78,11 +64,12 @@ public abstract class BaseView {
         });
     }
 
+    //puts the built content into the window
     private void display(Stage stage, Parent content) {
         ProgressIndicator spinner = new ProgressIndicator();
         spinner.setMaxSize(34, 34);
         spinner.setMouseTransparent(true);
-        spinner.visibleProperty().bind(AsyncRunner.busyProperty());   // weak binding, no leak
+        spinner.visibleProperty().bind(AsyncRunner.busyProperty());
         StackPane.setAlignment(spinner, Pos.BOTTOM_RIGHT);
         StackPane.setMargin(spinner, new Insets(0, 18, 18, 0));
 
@@ -90,6 +77,7 @@ public abstract class BaseView {
         onShown();
     }
 
+    //shows an error page when loading fails
     private void showLoadError(Stage stage, VBox shell, Throwable error) {
         error.printStackTrace();
         Label message = new Label("This screen could not be loaded.\n" + error.getMessage());
@@ -108,7 +96,7 @@ public abstract class BaseView {
         shell.getChildren().setAll(message, retry, login);
     }
 
-    /** Idle auto-logout runs only while somebody is logged in. */
+    //starts or stops the idle timer depending on who is logged in
     private static void updateSessionTimer(Stage stage) {
         if (UserSession.isLoggedIn()) {
             Platform.runLater(() -> IdleLogout.arm(stage));

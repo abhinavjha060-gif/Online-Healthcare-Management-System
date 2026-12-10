@@ -3,19 +3,9 @@ package com.healthcare.model;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Remembers WHO is logged in, so every screen can show the right name.
- * Set once at login, read by the dashboards and by background threads.
- * <p>Thread-safety: the only shared state is {@code currentUser}. It is <code>volatile</code>
- * because it is written on the FX thread (login / logout / idle timeout) and read from
- * pool threads (DAOs write the acting user into audit_log): volatile guarantees a reader never
- * sees a stale user after logout. The listener list is copy-on-write for the same reason.
- */
 public class UserSession {
-
     private static volatile User currentUser;
 
-    /** Run when the session ends (e.g. NotificationBell cancels its polling service). */
     private static final List<Runnable> LOGOUT_LISTENERS = new CopyOnWriteArrayList<>();
 
     private UserSession() { }
@@ -42,13 +32,12 @@ public class UserSession {
         return user == null ? "Guest" : user.getFullName();
     }
 
-    /** First word of the name, e.g. "Rahul" from "Rahul Sharma". */
     public static String getFirstName() {
         String[] parts = getFullName().trim().split("\\s+");
         return parts[0];
     }
 
-    /** Initials for the avatar circle, e.g. "RS". Skips titles like "Dr.". */
+    //returns the initials of the logged-in user
     public static String getInitials() {
         StringBuilder sb = new StringBuilder();
         for (String part : getFullName().trim().split("\\s+")) {
@@ -62,11 +51,12 @@ public class UserSession {
         return sb.length() == 0 ? "?" : sb.toString();
     }
 
+    //registers something to run at logout
     public static void addLogoutListener(Runnable listener) {
         LOGOUT_LISTENERS.add(listener);
     }
 
-    /** Ends the session and tells everybody who registered. */
+    //ends the session and runs the logout listeners
     public static void clear() {
         currentUser = null;
         for (Runnable listener : LOGOUT_LISTENERS) {

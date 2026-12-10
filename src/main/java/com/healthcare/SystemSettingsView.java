@@ -1,15 +1,12 @@
 package com.healthcare;
 
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
         import javafx.scene.layout.*;
         import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class SystemSettingsView extends BaseView {
-
-    /** Loads the stored settings in the background so the form shows the real values. */
     @Override
     protected AsyncRunner.Job loader() {
         return com.healthcare.service.SettingsService::preload;
@@ -17,16 +14,12 @@ public class SystemSettingsView extends BaseView {
 
     @Override
     protected String title() {
-        return "System Settings - Online Healthcare";
+        return "MediCare - System Settings";
     }
 
+    //builds the system settings screen
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================
-        // TITLE
-        // =========================
-
         Label title = new Label("System Settings");
         title.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
 
@@ -36,10 +29,6 @@ public class SystemSettingsView extends BaseView {
         subtitle.setStyle("-fx-text-fill: #666666;");
 
         VBox heading = new VBox(5, title, subtitle);
-
-        // =========================
-        // GENERAL SETTINGS
-        // =========================
 
         Label generalTitle = new Label("General Settings");
         generalTitle.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
@@ -92,10 +81,6 @@ public class SystemSettingsView extends BaseView {
         generalGrid.add(timezoneLabel, 0, 2);
         generalGrid.add(timezoneBox, 1, 2);
 
-        // =========================
-        // APPOINTMENT SETTINGS
-        // =========================
-
         Label appointmentTitle =
                 new Label("Appointment Settings");
 
@@ -147,10 +132,6 @@ public class SystemSettingsView extends BaseView {
                         durationBox
                 );
 
-        // =========================
-        // NOTIFICATION SETTINGS
-        // =========================
-
         Label notificationTitle =
                 new Label("Notification Settings");
 
@@ -158,17 +139,9 @@ public class SystemSettingsView extends BaseView {
                 "-fx-font-size: 18px; -fx-font-weight: bold;"
         );
 
-        CheckBox emailNotification =
-                new CheckBox(
-                        "Enable email notifications"
-                );
-
-        emailNotification.setSelected(com.healthcare.service.SettingsService
-                .isEnabled(com.healthcare.dao.SettingsDAO.EMAIL_NOTIFICATIONS));
-
         CheckBox appointmentNotification =
                 new CheckBox(
-                        "Send appointment reminders"
+                        "Show appointment notifications to patients"
                 );
 
         appointmentNotification.setSelected(com.healthcare.service.SettingsService
@@ -177,13 +150,8 @@ public class SystemSettingsView extends BaseView {
         VBox notificationSettings =
                 new VBox(
                         12,
-                        emailNotification,
                         appointmentNotification
                 );
-
-        // =========================
-        // SAVE BUTTON
-        // =========================
 
         Button saveButton =
                 new Button("Save Settings");
@@ -191,10 +159,8 @@ public class SystemSettingsView extends BaseView {
         saveButton.setPrefWidth(150);
 
         saveButton.setOnAction(event -> {
-
             if (systemNameField.getText().isEmpty()
                     || supportEmailField.getText().isEmpty()) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please fill all required fields."
@@ -206,7 +172,6 @@ public class SystemSettingsView extends BaseView {
             if (!supportEmailField
                     .getText()
                     .contains("@")) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please enter a valid support email."
@@ -226,8 +191,6 @@ public class SystemSettingsView extends BaseView {
             values.put(com.healthcare.dao.SettingsDAO.CANCELLATION_ENABLED,
                     String.valueOf(cancellation.isSelected()));
             values.put(com.healthcare.dao.SettingsDAO.SLOT_DURATION, durationBox.getValue());
-            values.put(com.healthcare.dao.SettingsDAO.EMAIL_NOTIFICATIONS,
-                    String.valueOf(emailNotification.isSelected()));
             values.put(com.healthcare.dao.SettingsDAO.APPOINTMENT_ALERTS,
                     String.valueOf(appointmentNotification.isSelected()));
 
@@ -238,24 +201,15 @@ public class SystemSettingsView extends BaseView {
                     saveButton);
         });
 
-        // =========================
-        // BACK BUTTON
-        // =========================
-
         Button backButton =
                 new Button("← Back to Dashboard");
 
         backButton.setOnAction(event -> {
-
             AdminDashboard dashboard =
                     new AdminDashboard();
 
             dashboard.show(stage);
         });
-
-        // =========================
-        // CONTENT
-        // =========================
 
         VBox content = new VBox(
                 20,
@@ -283,15 +237,11 @@ public class SystemSettingsView extends BaseView {
         return root;
     }
 
-    // =========================
-    // ALERT METHOD
-    // =========================
-
+    //shows an alert with the given message
     private void showAlert(
             Alert.AlertType type,
             String message
     ) {
-
         Alert alert = new Alert(type);
 
         alert.setTitle("System Settings");

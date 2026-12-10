@@ -7,14 +7,12 @@ import com.healthcare.model.UserSession;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class UserManagementView extends BaseView {
-
     private final AdminService service = new AdminService();
     private java.util.List<UserAdminDAO.UserRow> initialRows = new java.util.ArrayList<>();
 
@@ -25,16 +23,12 @@ public class UserManagementView extends BaseView {
 
     @Override
     protected String title() {
-        return "User Management - Online Healthcare";
+        return "MediCare - User Management";
     }
 
+    //builds the user management screen
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================
-        // TITLE
-        // =========================
-
         Label title = new Label("User Management");
         title.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
 
@@ -45,10 +39,6 @@ public class UserManagementView extends BaseView {
 
         VBox heading = new VBox(5, title, subtitle);
 
-        // =========================
-        // USER TABLE
-        // =========================
-
         TableView<UserAdminDAO.UserRow> table = new TableView<>();
 
         table.getColumns().add(column("Name", 180, u -> u.name));
@@ -57,10 +47,6 @@ public class UserManagementView extends BaseView {
         table.getColumns().add(column("Status", 110, u -> u.status));
 
         table.setPrefHeight(300);
-
-        // =========================
-        // INPUT FIELDS
-        // =========================
 
         Label nameLabel = new Label("Name");
 
@@ -98,7 +84,6 @@ public class UserManagementView extends BaseView {
         specialityBox.setPrefWidth(170);
         specialityBox.setDisable(true);
 
-        // speciality is only needed when the role is Doctor
         roleBox.valueProperty().addListener(
                 (observable, oldValue, newValue) ->
                         specialityBox.setDisable(!"Doctor".equals(newValue))
@@ -121,10 +106,6 @@ public class UserManagementView extends BaseView {
                 "New users get a random temporary password that is shown once and must be changed at the first login."
         );
         hint.setStyle("-fx-text-fill: #666666; -fx-font-size: 12px;");
-
-        // =========================
-        // BUTTONS
-        // =========================
 
         Button addButton = new Button("Add User");
         Button updateButton = new Button("Update User");
@@ -150,10 +131,6 @@ public class UserManagementView extends BaseView {
                 clearButton
         );
 
-        // =========================
-        // LOAD FROM DATABASE
-        // =========================
-
         table.setItems(FXCollections.observableArrayList(initialRows));
 
         Runnable reload = () -> AsyncRunner.run(
@@ -161,15 +138,9 @@ public class UserManagementView extends BaseView {
                 rows -> table.setItems(FXCollections.observableArrayList(rows)),
                 error -> showAlert(Alert.AlertType.ERROR, "Database error: " + error.getMessage()));
 
-        // =========================
-        // TABLE SELECTION
-        // =========================
-
         table.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldUser, selectedUser) -> {
-
                     if (selectedUser != null) {
-
                         nameField.setText(selectedUser.name);
                         emailField.setText(selectedUser.email);
                         roleBox.setValue(selectedUser.role);
@@ -177,18 +148,12 @@ public class UserManagementView extends BaseView {
                 }
         );
 
-        // =========================
-        // ADD USER
-        // =========================
-
         addButton.setOnAction(event -> {
-
             String name = nameField.getText().trim();
             String email = emailField.getText().trim();
             String role = roleBox.getValue();
 
             if (name.isEmpty() || email.isEmpty() || role == null) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please fill name, email and role."
@@ -198,7 +163,6 @@ public class UserManagementView extends BaseView {
             }
 
             if (!email.contains("@") || !email.contains(".")) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please enter a valid email address."
@@ -208,7 +172,6 @@ public class UserManagementView extends BaseView {
             }
 
             if (role.equals("Doctor") && specialityBox.getValue() == null) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please select the doctor's speciality."
@@ -236,17 +199,11 @@ public class UserManagementView extends BaseView {
                     addButton);
         });
 
-        // =========================
-        // UPDATE USER
-        // =========================
-
         updateButton.setOnAction(event -> {
-
             UserAdminDAO.UserRow selectedUser =
                     table.getSelectionModel().getSelectedItem();
 
             if (selectedUser == null) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please select a user first."
@@ -260,7 +217,6 @@ public class UserManagementView extends BaseView {
 
             if (name.isEmpty() || email.isEmpty()
                     || !email.contains("@") || !email.contains(".")) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please enter a name and a valid email."
@@ -271,7 +227,6 @@ public class UserManagementView extends BaseView {
 
             if (roleBox.getValue() != null
                     && !roleBox.getValue().equals(selectedUser.role)) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "The role of an existing user cannot be changed."
@@ -295,17 +250,11 @@ public class UserManagementView extends BaseView {
                     updateButton);
         });
 
-        // =========================
-        // ACTIVATE / DEACTIVATE
-        // =========================
-
         statusButton.setOnAction(event -> {
-
             UserAdminDAO.UserRow selectedUser =
                     table.getSelectionModel().getSelectedItem();
 
             if (selectedUser == null) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please select a user first."
@@ -315,7 +264,6 @@ public class UserManagementView extends BaseView {
             }
 
             if (selectedUser.id == UserSession.getUserId()) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "You cannot deactivate your own account."
@@ -339,17 +287,11 @@ public class UserManagementView extends BaseView {
                     statusButton);
         });
 
-        // =========================
-        // DELETE USER
-        // =========================
-
         deleteButton.setOnAction(event -> {
-
             UserAdminDAO.UserRow selectedUser =
                     table.getSelectionModel().getSelectedItem();
 
             if (selectedUser == null) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "Please select a user first."
@@ -359,7 +301,6 @@ public class UserManagementView extends BaseView {
             }
 
             if (selectedUser.id == UserSession.getUserId()) {
-
                 showAlert(
                         Alert.AlertType.WARNING,
                         "You cannot delete your own account."
@@ -377,14 +318,13 @@ public class UserManagementView extends BaseView {
                     "Delete " + selectedUser.name + "?"
             );
             confirmation.setContentText(
-                    "This also deletes their appointments, medical "
-                            + "records and feedback.\n"
+                    "This also deletes their appointments and feedback.\n"
+                            + "Users who have medical records cannot be deleted.\n"
                             + "To only block the login, use "
                             + "Activate / Deactivate instead."
             );
 
             confirmation.showAndWait().ifPresent(response -> {
-
                 if (response != ButtonType.OK) {
                     return;
                 }
@@ -396,14 +336,10 @@ public class UserManagementView extends BaseView {
                             clearFields(nameField, emailField, roleBox, specialityBox);
                             reload.run();
                         },
-                        error -> showAlert(Alert.AlertType.ERROR, "Database error: " + error.getMessage()),
+                        error -> showAlert(Alert.AlertType.ERROR, error.getMessage()),
                         deleteButton);
             });
         });
-
-        // =========================
-        // GENERATE RESET CODE (delivery of the password reset code, see README)
-        // =========================
 
         resetCodeButton.setOnAction(event -> {
             UserAdminDAO.UserRow selectedUser = table.getSelectionModel().getSelectedItem();
@@ -422,35 +358,21 @@ public class UserManagementView extends BaseView {
                     resetCodeButton);
         });
 
-        // =========================
-        // CLEAR
-        // =========================
-
         clearButton.setOnAction(event -> {
-
             clearFields(nameField, emailField, roleBox, specialityBox);
 
             table.getSelectionModel().clearSelection();
         });
 
-        // =========================
-        // BACK BUTTON
-        // =========================
-
         Button backButton =
                 new Button("← Back to Dashboard");
 
         backButton.setOnAction(event -> {
-
             AdminDashboard dashboard =
                     new AdminDashboard();
 
             dashboard.show(stage);
         });
-
-        // =========================
-        // MAIN CONTENT
-        // =========================
 
         VBox content = new VBox(
                 20,
@@ -475,16 +397,12 @@ public class UserManagementView extends BaseView {
         return root;
     }
 
-    // =========================
-    // TABLE COLUMN HELPER
-    // =========================
-
+    //creates a table column from a heading, width and text getter
     private TableColumn<UserAdminDAO.UserRow, String> column(
             String heading,
             double width,
             java.util.function.Function<UserAdminDAO.UserRow, String> getter
     ) {
-
         TableColumn<UserAdminDAO.UserRow, String> column =
                 new TableColumn<>(heading);
 
@@ -499,32 +417,24 @@ public class UserManagementView extends BaseView {
         return column;
     }
 
-    // =========================
-    // CLEAR FIELDS METHOD
-    // =========================
-
+    //clears the add user form
     private void clearFields(
             TextField nameField,
             TextField emailField,
             ComboBox<String> roleBox,
             ComboBox<String> specialityBox
     ) {
-
         nameField.clear();
         emailField.clear();
         roleBox.setValue(null);
         specialityBox.setValue(null);
     }
 
-    // =========================
-    // ALERT METHOD
-    // =========================
-
+    //shows an alert with the given message
     private void showAlert(
             Alert.AlertType type,
             String message
     ) {
-
         Alert alert = new Alert(type);
 
         alert.setTitle("User Management");

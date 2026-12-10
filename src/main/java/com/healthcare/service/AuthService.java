@@ -13,13 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-/**
- * Login, registration and password changes. Passwords are hashed and compared HERE, in Java
- * (PBKDF2), never by SQL functions. Every failure shows the same message so a screen cannot
- * be used to find out which e-mails exist or which accounts are locked.
- */
 public class AuthService {
-
     public static final String GENERIC_FAILURE = "Invalid email, password or role.";
     public static final int MAX_ATTEMPTS = 5;
     public static final int LOCK_MINUTES = 15;
@@ -29,7 +23,6 @@ public class AuthService {
     private final AuditDAO audit = new AuditDAO();
     private final PasswordHasher hasher;
 
-    /** Hash checked when the e-mail is unknown, so "no such user" takes as long as "wrong password". */
     private volatile String dummyHash;
 
     public AuthService() {
@@ -40,20 +33,22 @@ public class AuthService {
         this.hasher = hasher;
     }
 
+    //returns the hash used to keep timing equal for unknown emails
     private String dummyHash() {
         String local = dummyHash;
         if (local == null) {
-            local = hasher.hash("not-a-real-password");     // computed once, on first use
+            local = hasher.hash("not-a-real-password");
             dummyHash = local;
         }
         return local;
     }
 
+    //returns the password hasher in use
     public PasswordHasher hasher() {
         return hasher;
     }
 
-    /** @return an error text when the password is too weak, otherwise null */
+    //returns an error text if the password is too weak, otherwise null
     public static String checkPasswordRules(String password) {
         if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
             return "The password must have at least " + MIN_PASSWORD_LENGTH + " characters.";
@@ -66,14 +61,13 @@ public class AuthService {
         return null;
     }
 
-    /** @return the logged-in user (mustChangePassword already set) */
+    //checks the login and returns the user
     public User login(String email, String password, String role)
             throws AuthenticationException, DataAccessException {
-
         Optional<UserDAO.LoginRow> found = users.findForLogin(email, role);
 
         if (found.isEmpty()) {
-            hasher.verify(password, dummyHash());                 // same timing as a real check
+            hasher.verify(password, dummyHash());
             audit.log(null, email, AuditDAO.LOGIN_FAILURE, "user", null, "unknown e-mail / role / inactive", false);
             throw new AuthenticationException(GENERIC_FAILURE);
         }
@@ -103,7 +97,7 @@ public class AuthService {
         return user;
     }
 
-    /** @return true if registered, false if the e-mail already exists */
+    //registers a new patient
     public boolean registerPatient(String fullName, String email, String phone, String password,
                                    LocalDate dob, String gender, String bloodGroup, String address,
                                    String emergencyPhone) throws AuthenticationException, DataAccessException {
@@ -115,10 +109,9 @@ public class AuthService {
                 dob, gender, bloodGroup, address, emergencyPhone);
     }
 
-    /** Change after checking the current password. */
+    //changes the password after checking the current one
     public void changePassword(User actor, String currentPassword, String newPassword)
             throws AuthenticationException, DataAccessException {
-
         String problem = checkPasswordRules(newPassword);
         if (problem != null) {
             throw new AuthenticationException(problem);
@@ -135,10 +128,9 @@ public class AuthService {
         audit.log(actor, AuditDAO.PASSWORD_CHANGE, "user", String.valueOf(actor.getUserId()), null, true);
     }
 
-    /** First login with a temporary password: the user only has to type the new one. */
+    //sets the new password after a first login with a temporary one
     public void completeForcedChange(User actor, String newPassword)
             throws AuthenticationException, DataAccessException {
-
         if (!actor.isMustChangePassword()) {
             throw new AuthenticationException("A password change is not required for this account.");
         }

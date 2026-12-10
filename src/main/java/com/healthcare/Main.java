@@ -20,24 +20,12 @@ import javafx.stage.StageStyle;
 import java.sql.SQLException;
 import java.util.Optional;
 
-/**
- * Entry point. Start-up never needs a manual SQL step:
- * <ol>
- *   <li>a splash screen appears at once</li>
- *   <li>in the background: connect to the MySQL server, create database + tables, seed demo data
- *       on the very first run</li>
- *   <li>wrong login / missing rights -> the credentials dialog opens and start-up is retried;
- *       any other problem -> Retry or Quit</li>
- *   <li>then the login screen opens</li>
- * </ol>
- */
 public class Main extends Application {
-
     private Stage splash;
 
+    //shows the splash screen and starts the setup
     @Override
     public void start(Stage stage) {
-
         Label title = new Label("MediCare");
         title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #0F2A47;");
         Label text = new Label("Preparing the database...");
@@ -57,16 +45,16 @@ public class Main extends Application {
         startUp(stage);
     }
 
-    /** Runs the set-up in the background; repeats after the credentials dialog or "Retry". */
+    //sets up the database in the background and opens the login screen
     private void startUp(Stage stage) {
-
         Task<Void> setup = new Task<>() {
+            //connects to MySQL, creates the database and tables, and limits the account
             @Override
             protected Void call() throws Exception {
                 DatabaseConnection.reload();
-                DatabaseConnection.testServer();            // the server answers and accepts the login
-                DatabaseInitializer.initialize();           // database, tables, demo data (first run only)
-                DatabaseInitializer.restrictAccount();      // afterwards: limited MySQL account
+                DatabaseConnection.testServer();
+                DatabaseInitializer.initialize();
+                DatabaseInitializer.restrictAccount();
                 SettingsService.preload();
                 return null;
             }
@@ -85,7 +73,6 @@ public class Main extends Application {
             boolean credentialsProblem = code == 1045 || code == 1044 || code == 1142 || code == 1227;
 
             if (credentialsProblem) {
-                // wrong user / password / not enough rights: ask for an account and try again
                 boolean saved = DbCredentialsDialog.ask(splash, "MySQL said: " + rootMessage(error));
                 if (saved) {
                     startUp(stage);
@@ -123,6 +110,7 @@ public class Main extends Application {
         AsyncRunner.shutdown();
     }
 
+    //finds the MySQL error code inside an exception chain
     private static int sqlCodeOf(Throwable error) {
         for (Throwable t = error; t != null; t = t.getCause()) {
             if (t instanceof SQLException sql && sql.getErrorCode() != 0) {
@@ -135,6 +123,7 @@ public class Main extends Application {
         return 0;
     }
 
+    //returns the message of the innermost cause
     private static String rootMessage(Throwable error) {
         Throwable t = error;
         while (t.getCause() != null && t.getCause() != t) {
@@ -143,6 +132,7 @@ public class Main extends Application {
         return t.getMessage() == null ? t.toString() : t.getMessage();
     }
 
+    //starts the JavaFX application
     public static void main(String[] args) {
         launch(args);
     }

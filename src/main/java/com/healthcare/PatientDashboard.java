@@ -4,19 +4,16 @@ import com.healthcare.model.UserSession;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class PatientDashboard extends BaseView {
-
     private final String NAVY = "#12355b";
     private final String BLUE = "#2693df";
     private final String LIGHT_BG = "#f4f8fc";
@@ -28,10 +25,9 @@ public class PatientDashboard extends BaseView {
         return "MediCare - Patient Dashboard";
     }
 
+    //builds the patient dashboard
     @Override
     protected Parent build(Stage stage) {
-
-        // ---- real data from the database ----
         HomeData data = homeData;
 
         java.time.format.DateTimeFormatter timeFmt = java.time.format.DateTimeFormatter
@@ -52,16 +48,11 @@ public class PatientDashboard extends BaseView {
                 ? com.healthcare.service.SettingsService.getSlotDuration() : "";
         String nextInitials = hasNext ? initialsOf(data.next.doctorName) : "+";
 
-        // =========================================================
-        // LEFT SIDEBAR
-        // =========================================================
-
         VBox sidebar = new VBox(8);
         sidebar.setPrefWidth(255);
         sidebar.setPadding(new Insets(25, 15, 20, 15));
         sidebar.setStyle("-fx-background-color: " + NAVY + ";");
 
-        // Logo
         HBox logo = new HBox(12);
         logo.setAlignment(Pos.CENTER_LEFT);
         logo.setPadding(new Insets(0, 10, 20, 10));
@@ -94,7 +85,6 @@ public class PatientDashboard extends BaseView {
         logoText.getChildren().addAll(medicare, tagline);
         logo.getChildren().addAll(logoIcon, logoText);
 
-        // Patient profile
         HBox patientProfile = new HBox(12);
         patientProfile.setAlignment(Pos.CENTER_LEFT);
         patientProfile.setPadding(new Insets(12));
@@ -134,14 +124,12 @@ public class PatientDashboard extends BaseView {
 
         patientProfile.getChildren().addAll(avatar, profileInfo);
 
-        // Navigation
         Button dashboardBtn = navButton("⌂", "Dashboard", true);
         Button bookBtn = navButton("▣", "Book Appointment", false);
         Button appointmentBtn = navButton("▤", "My Appointments", false);
         Button historyBtn = navButton("♥", "Medical History", false);
         Button profileBtn = navButton("♙", "My Profile", false);
 
-        // Sidebar promotional card
         VBox promo = new VBox(8);
         promo.setPadding(new Insets(18));
         promo.setStyle(
@@ -194,10 +182,6 @@ public class PatientDashboard extends BaseView {
                 logoutBtn
         );
 
-        // =========================================================
-        // TOP HEADER
-        // =========================================================
-
         HBox topBar = new HBox();
         topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.setPadding(new Insets(15, 25, 15, 25));
@@ -207,7 +191,6 @@ public class PatientDashboard extends BaseView {
                         "-fx-border-width: 0 0 1 0;"
         );
 
-        // Search
         TextField search = new TextField();
         search.setPromptText("Search doctors, appointments, or services...");
         search.setPrefWidth(580);
@@ -224,7 +207,6 @@ public class PatientDashboard extends BaseView {
         Region topSpacer = new Region();
         HBox.setHgrow(topSpacer, Priority.ALWAYS);
 
-        // working bell: red badge = number of unread notifications
         javafx.scene.Node bell = NotificationBell.create();
 
         HBox dateBox = new HBox(8);
@@ -268,19 +250,11 @@ public class PatientDashboard extends BaseView {
                 user
         );
 
-        // =========================================================
-        // MAIN CONTENT
-        // =========================================================
-
         VBox mainContent = new VBox(18);
         mainContent.setPadding(new Insets(18, 25, 25, 25));
         mainContent.setStyle(
                 "-fx-background-color: " + LIGHT_BG + ";"
         );
-
-        // =========================================================
-        // WELCOME BANNER
-        // =========================================================
 
         HBox welcomeBanner = new HBox();
         welcomeBanner.setPadding(new Insets(25, 30, 22, 30));
@@ -295,7 +269,7 @@ public class PatientDashboard extends BaseView {
         VBox welcomeText = new VBox(7);
 
         Label welcomeTitle = new Label(
-                "Welcome back, " + UserSession.getFirstName() + "! 👋"
+                "Welcome back, " + UserSession.getFirstName()
         );
         welcomeTitle.setFont(
                 Font.font("Segoe UI", FontWeight.BOLD, 27)
@@ -303,7 +277,7 @@ public class PatientDashboard extends BaseView {
         welcomeTitle.setTextFill(Color.web(TEXT));
 
         Label welcomeSub = new Label(
-                "Take control of your health journey with MediCare."
+                "Book appointments and keep track of your visits and records."
         );
         welcomeSub.setFont(Font.font("Segoe UI", 15));
         welcomeSub.setTextFill(Color.web("#4b6b8c"));
@@ -346,10 +320,6 @@ public class PatientDashboard extends BaseView {
                 bannerSpacer,
                 bannerVisual
         );
-
-        // =========================================================
-        // STAT CARDS
-        // =========================================================
 
         HBox stats = new HBox(14);
 
@@ -403,10 +373,6 @@ public class PatientDashboard extends BaseView {
                 stat4
         );
 
-        // =========================================================
-        // TWO COLUMN AREA
-        // =========================================================
-
         HBox columns = new HBox(18);
 
         VBox leftColumn = new VBox(15);
@@ -415,7 +381,6 @@ public class PatientDashboard extends BaseView {
         VBox rightColumn = new VBox(15);
         rightColumn.setPrefWidth(285);
 
-        // QUICK ACTIONS
         VBox quickTitle = sectionTitle(
                 "Quick Actions",
                 "Everything you need in one place"
@@ -467,7 +432,6 @@ public class PatientDashboard extends BaseView {
                 action4
         );
 
-        // NEXT APPOINTMENT
         VBox nextAppointment = new VBox(12);
         nextAppointment.setPadding(new Insets(18));
         nextAppointment.setStyle(cardStyle());
@@ -588,17 +552,13 @@ public class PatientDashboard extends BaseView {
                 nextAppointment
         );
 
-        // =========================================================
-        // HEALTH TIPS
-        // =========================================================
-
         VBox healthTips = new VBox(12);
         healthTips.setPadding(new Insets(18));
         healthTips.setStyle(cardStyle());
 
         HBox tipsHeader = new HBox();
 
-        Label tipsTitle = new Label("💡  Health Tips");
+        Label tipsTitle = new Label("Health Tips");
         tipsTitle.setFont(Font.font(
                 "Segoe UI",
                 FontWeight.BOLD,
@@ -609,13 +569,9 @@ public class PatientDashboard extends BaseView {
         Region tipsSpacer = new Region();
         HBox.setHgrow(tipsSpacer, Priority.ALWAYS);
 
-        Hyperlink tipsAll = new Hyperlink("View All");
-        tipsAll.setTextFill(Color.web(BLUE));
-
         tipsHeader.getChildren().addAll(
                 tipsTitle,
-                tipsSpacer,
-                tipsAll
+                tipsSpacer
         );
 
         VBox tipBox = new VBox(8);
@@ -656,10 +612,6 @@ public class PatientDashboard extends BaseView {
                 tipBox
         );
 
-        // =========================================================
-        // REMINDERS
-        // =========================================================
-
         VBox reminders = new VBox(10);
         reminders.setPadding(new Insets(18));
         reminders.setStyle(cardStyle());
@@ -692,10 +644,6 @@ public class PatientDashboard extends BaseView {
         viewAll.setOnAction(event -> new MyAppointmentsView().show(stage));
         reminderAll.setOnAction(event -> new MyAppointmentsView().show(stage));
 
-        // =========================================================
-        // HEALTH RECORD CARD
-        // =========================================================
-
         HBox healthRecord = new HBox(12);
         healthRecord.setAlignment(Pos.CENTER_LEFT);
         healthRecord.setPadding(new Insets(15));
@@ -710,7 +658,7 @@ public class PatientDashboard extends BaseView {
         VBox healthRecordText = new VBox(3);
 
         Label recordTitle = new Label(
-                "Your Health is Important"
+                "Keep your records updated"
         );
         recordTitle.setFont(Font.font(
                 "Segoe UI",
@@ -720,7 +668,7 @@ public class PatientDashboard extends BaseView {
         recordTitle.setTextFill(Color.web("#087f5b"));
 
         Label recordText = new Label(
-                "Keep your records updated."
+                "Check your medical history and profile regularly."
         );
         recordText.setFont(Font.font("Segoe UI", 10));
         recordText.setTextFill(Color.web(MUTED));
@@ -751,10 +699,6 @@ public class PatientDashboard extends BaseView {
                 stats,
                 columns
         );
-
-        // =========================================================
-        // NAVIGATION
-        // =========================================================
 
         dashboardBtn.setOnAction(e -> show(stage));
 
@@ -804,21 +748,16 @@ public class PatientDashboard extends BaseView {
         });
 
         logoutBtn.setOnAction(e -> {
-            UserSession.clear();                 // ends the session, stops the notification polling
+            UserSession.clear();
             LoginView loginView = new LoginView();
             loginView.show(stage);
         });
-
-        // =========================================================
-        // MAIN LAYOUT
-        // =========================================================
 
         BorderPane root = new BorderPane();
 
         root.setLeft(sidebar);
         root.setTop(topBar);
 
-// Main content scrollable
         ScrollPane scrollPane = new ScrollPane(mainContent);
 
         scrollPane.setFitToWidth(true);
@@ -835,18 +774,9 @@ public class PatientDashboard extends BaseView {
         return root;
     }
 
-    // =============================================================
-    // STAT CARD
-    // =============================================================
-
-    // =========================================================
-    // DATA
-    // =========================================================
-
-    /** Everything the home screen needs from the database. */
     private static class HomeData {
         com.healthcare.dao.PatientDashboardDAO.NextAppointment next;
-        int[] counts = {0, 0, 0};          // total, this month, medical records
+        int[] counts = {0, 0, 0};
         java.util.List<com.healthcare.model.AppointmentRecord> appointments =
                 new java.util.ArrayList<>();
         java.util.List<com.healthcare.dao.MedicalRecordDAO.RecordItem> records =
@@ -855,7 +785,7 @@ public class PatientDashboard extends BaseView {
 
     private HomeData homeData = new HomeData();
 
-    /** Everything the home screen shows is read in the background first. */
+    //loads the dashboard data before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> {
@@ -873,7 +803,7 @@ public class PatientDashboard extends BaseView {
         };
     }
 
-    /** "Dr. Anil Verma" -> "AV" (titles are skipped). */
+    //returns the initials of a name
     private String initialsOf(String fullName) {
         StringBuilder sb = new StringBuilder();
         for (String part : fullName.trim().split("\\s+")) {
@@ -887,10 +817,9 @@ public class PatientDashboard extends BaseView {
         return sb.length() == 0 ? "?" : sb.toString();
     }
 
-    // Reminders built from the patient's real appointments and records. */
+    //builds the reminder rows from the upcoming appointments
     private java.util.List<HBox> buildReminders(HomeData data,
                                                 java.time.format.DateTimeFormatter timeFmt) {
-
         java.util.List<HBox> list = new java.util.ArrayList<>();
 
         if (data.next != null) {
@@ -945,6 +874,7 @@ public class PatientDashboard extends BaseView {
         return list;
     }
 
+    //creates one statistic card
     private VBox statCard(
             String icon,
             String title,
@@ -953,7 +883,6 @@ public class PatientDashboard extends BaseView {
             String color,
             String iconBg
     ) {
-
         VBox card = new VBox(7);
         card.setPadding(new Insets(15));
         card.setPrefHeight(125);
@@ -1002,10 +931,7 @@ public class PatientDashboard extends BaseView {
         return card;
     }
 
-    // =============================================================
-    // QUICK ACTION
-    // =============================================================
-
+    //creates one quick action button
     private Button actionCard(
             String icon,
             String title,
@@ -1013,7 +939,6 @@ public class PatientDashboard extends BaseView {
             String bg,
             String iconColor
     ) {
-
         VBox content = new VBox(5);
 
         Label iconLabel = new Label(icon);
@@ -1060,16 +985,12 @@ public class PatientDashboard extends BaseView {
         return button;
     }
 
-    // =============================================================
-    // SIDEBAR NAVIGATION
-    // =============================================================
-
+    //creates a sidebar navigation button
     private Button navButton(
             String icon,
             String text,
             boolean active
     ) {
-
         Label iconLabel = new Label(icon);
         iconLabel.setFont(Font.font("Segoe UI", 16));
 
@@ -1115,15 +1036,11 @@ public class PatientDashboard extends BaseView {
         return button;
     }
 
-    // =============================================================
-    // MINI FEATURE
-    // =============================================================
-
+    //creates one small feature item
     private HBox miniFeature(
             String icon,
             String text
     ) {
-
         HBox box = new HBox(7);
         box.setAlignment(Pos.CENTER_LEFT);
         box.setPadding(new Insets(7, 11, 7, 9));
@@ -1151,10 +1068,7 @@ public class PatientDashboard extends BaseView {
         return box;
     }
 
-    // =============================================================
-    // REMINDER
-    // =============================================================
-
+    //creates one reminder row
     private HBox reminder(
             String icon,
             String title,
@@ -1162,7 +1076,6 @@ public class PatientDashboard extends BaseView {
             String time,
             String color
     ) {
-
         HBox row = new HBox(10);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(8, 0, 8, 0));
@@ -1207,15 +1120,11 @@ public class PatientDashboard extends BaseView {
         return row;
     }
 
-    // =============================================================
-    // SECTION TITLE
-    // =============================================================
-
+    //creates a section title with a subtitle
     private VBox sectionTitle(
             String title,
             String subtitle
     ) {
-
         VBox box = new VBox(2);
 
         Label titleLabel = new Label(title);
@@ -1238,8 +1147,8 @@ public class PatientDashboard extends BaseView {
         return box;
     }
 
+    //returns the css style used by cards
     private String cardStyle() {
-
         return
                 "-fx-background-color: white;" +
                         "-fx-background-radius: 14;" +
@@ -1250,8 +1159,8 @@ public class PatientDashboard extends BaseView {
                         ");";
     }
 
+    //creates an empty spacer of the given height
     private Region createHeight(double height) {
-
         Region region = new Region();
         region.setPrefHeight(height);
         return region;

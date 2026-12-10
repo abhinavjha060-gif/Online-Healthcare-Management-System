@@ -15,17 +15,7 @@ import java.sql.Statement;
 
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-/**
- * Base class of the tests that need MySQL. They run only when DB_URL points at a database whose
- * name ends with "_test" (for example jdbc:mysql://localhost:3306/healthcare_test), because the
- * database is dropped and re-created once per test run. Otherwise they are skipped, so
- * "mvn test" is also green on a machine without MySQL.
- *
- * Demo ids created by the initializer: 1 admin, 2-4 doctors, 5-7 patients.
- */
 public abstract class DbTestBase {
-
-    /** Few iterations: the tests are about behaviour, not about the cost of PBKDF2. */
     protected static final PasswordHasher FAST_HASHER = new Pbkdf2PasswordHasher(1_000);
 
     private static boolean prepared = false;
@@ -38,6 +28,7 @@ public abstract class DbTestBase {
     protected static final User PATIENT_6 = UserFactory.fromRow(6, "Priya Singh", "priya@gmail.com", "Patient");
     protected static final User PATIENT_7 = UserFactory.fromRow(7, "Aman Kumar", "aman@gmail.com", "Patient");
 
+    //resets the test database before the tests
     @BeforeAll
     static synchronized void prepareDatabase() throws Exception {
         if (prepared) {
@@ -61,12 +52,14 @@ public abstract class DbTestBase {
         prepared = true;
     }
 
+    //runs a sql statement
     protected static void exec(String sql) throws SQLException {
         try (Connection con = DatabaseConnection.getConnection(); Statement st = con.createStatement()) {
             st.executeUpdate(sql);
         }
     }
 
+    //returns the first value of a query as text
     protected static String queryString(String sql) throws SQLException {
         try (Connection con = DatabaseConnection.getConnection();
              Statement st = con.createStatement();
@@ -75,11 +68,13 @@ public abstract class DbTestBase {
         }
     }
 
+    //returns the first value of a query as a number
     protected static int queryInt(String sql) throws SQLException {
         String value = queryString(sql);
         return value == null ? 0 : Integer.parseInt(value);
     }
 
+    //counts the audit entries of an action for a user
     protected static int auditCount(String action, int userId) throws SQLException {
         return queryInt("SELECT COUNT(*) FROM audit_log WHERE action = '" + action + "' AND user_id = " + userId);
     }

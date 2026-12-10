@@ -9,10 +9,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LockoutAndResetTest extends DbTestBase {
-
     private final AuthService auth = new AuthService(FAST_HASHER);
     private final ResetService resets = new ResetService(FAST_HASHER);
 
+    //the demo accounts can log in
     @Test
     void demoAccountsCanLogIn() throws Exception {
         User user = auth.login("rahul@gmail.com", "password123", "Patient");
@@ -22,6 +22,7 @@ class LockoutAndResetTest extends DbTestBase {
         assertEquals("Admin", auth.login("admin@healthcare.com", "admin123", "Admin").getRole());
     }
 
+    //every login failure shows the same message
     @Test
     void everyFailureShowsTheSameMessage() {
         AuthenticationException unknown = assertThrows(AuthenticationException.class,
@@ -34,6 +35,7 @@ class LockoutAndResetTest extends DbTestBase {
         assertEquals(unknown.getMessage(), wrongRole.getMessage());
     }
 
+    //five failures lock the account even for the right password
     @Test
     void accountLocksAfterFiveFailuresEvenForTheRightPassword() throws Exception {
         for (int i = 0; i < 5; i++) {
@@ -42,14 +44,14 @@ class LockoutAndResetTest extends DbTestBase {
         }
         assertNotNull(queryString("SELECT locked_until FROM users WHERE user_id = 7"));
 
-        // the sixth attempt, with the CORRECT password, is rejected while locked
         assertThrows(AuthenticationException.class, () -> auth.login("aman@gmail.com", "password123", "Patient"));
         assertTrue(auditCount("LOGIN_FAILURE", 7) >= 6);
 
-        exec("UPDATE users SET locked_until = NULL, failed_attempts = 0 WHERE user_id = 7");     // clean up
+        exec("UPDATE users SET locked_until = NULL, failed_attempts = 0 WHERE user_id = 7");
         assertEquals(7, auth.login("aman@gmail.com", "password123", "Patient").getUserId());
     }
 
+    //the lock ends after its time
     @Test
     void lockExpiresAfterItsTime() throws Exception {
         exec("UPDATE users SET locked_until = NOW() - INTERVAL 1 MINUTE WHERE user_id = 3");
@@ -57,6 +59,7 @@ class LockoutAndResetTest extends DbTestBase {
         assertNull(queryString("SELECT locked_until FROM users WHERE user_id = 3"));
     }
 
+    //a successful login resets the failure counter
     @Test
     void successfulLoginResetsTheFailureCounter() throws Exception {
         for (int i = 0; i < 4; i++) {
@@ -67,6 +70,7 @@ class LockoutAndResetTest extends DbTestBase {
         assertEquals(0, queryInt("SELECT failed_attempts FROM users WHERE user_id = 6"));
     }
 
+    //an old hash is upgraded at login
     @Test
     void oldHashIsUpgradedAtLogin() throws Exception {
         String weak = new com.healthcare.security.Pbkdf2PasswordHasher(10).hash("password123");
@@ -75,10 +79,9 @@ class LockoutAndResetTest extends DbTestBase {
         assertTrue(queryString("SELECT password_hash FROM users WHERE user_id = 4").startsWith("pbkdf2$1000$"));
     }
 
-    // ------------------------------------------------------------ reset codes
+    private static final String RESET_EMAIL = "rohan.mehta@healthcare.com";
 
-    private static final String RESET_EMAIL = "rohan.mehta@healthcare.com";   // user 4
-
+    //a valid code resets the password only once
     @Test
     void validCodeResetsThePasswordOnceOnly() throws Exception {
         String code = resets.issueCode(ADMIN, 4);
@@ -86,11 +89,11 @@ class LockoutAndResetTest extends DbTestBase {
         resets.resetPassword(RESET_EMAIL, code, "newPassword1");
         assertEquals(4, auth.login(RESET_EMAIL, "newPassword1", "Doctor").getUserId());
 
-        // reused token
         assertThrows(AuthenticationException.class, () -> resets.resetPassword(RESET_EMAIL, code, "another1Password"));
         exec("UPDATE users SET password_hash = '" + FAST_HASHER.hash("password123") + "' WHERE user_id = 4");
     }
 
+    //only the hash of the code is stored
     @Test
     void onlyTheHashOfTheCodeIsStored() throws Exception {
         String code = resets.issueCode(ADMIN, 4);
@@ -100,6 +103,7 @@ class LockoutAndResetTest extends DbTestBase {
         assertNotEquals(code, stored);
     }
 
+    //an expired code is rejected
     @Test
     void expiredCodeIsRejected() throws Exception {
         String code = resets.issueCode(ADMIN, 4);
@@ -108,6 +112,7 @@ class LockoutAndResetTest extends DbTestBase {
         assertThrows(AuthenticationException.class, () -> resets.resetPassword(RESET_EMAIL, code, "newPassword2"));
     }
 
+    //the sixth attempt is rejected even with the right code
     @Test
     void sixthAttemptIsRejectedEvenWithTheRightCode() throws Exception {
         String code = resets.issueCode(ADMIN, 4);
@@ -118,6 +123,7 @@ class LockoutAndResetTest extends DbTestBase {
         assertThrows(AuthenticationException.class, () -> resets.resetPassword(RESET_EMAIL, code, "newPassword3"));
     }
 
+    //a new code invalidates the older one
     @Test
     void newCodeInvalidatesTheOlderOne() throws Exception {
         String first = resets.issueCode(ADMIN, 4);
@@ -128,21 +134,24 @@ class LockoutAndResetTest extends DbTestBase {
         assertEquals(1, queryInt("SELECT COUNT(*) FROM password_reset_tokens WHERE user_id = 4 AND used = FALSE"));
     }
 
+    //only admins can issue codes
     @Test
     void onlyAdminsMayIssueCodes() {
         assertThrows(AccessDeniedException.class, () -> resets.issueCode(PATIENT_5, 6));
         assertThrows(AccessDeniedException.class, () -> resets.issueCode(DOCTOR_2, 6));
     }
 
+    //a weak new password is rejected before the code is checked
     @Test
     void weakNewPasswordIsRejectedBeforeTheCodeIsChecked() throws Exception {
         String code = resets.issueCode(ADMIN, 4);
         assertThrows(AuthenticationException.class, () -> resets.resetPassword(RESET_EMAIL, code, "short1"));
-        // the code was not burned by the weak password
+
         resets.resetPassword(RESET_EMAIL, code, "goodPassword5");
         exec("UPDATE users SET password_hash = '" + FAST_HASHER.hash("password123") + "' WHERE user_id = 4");
     }
 
+    //an admin-created user must change the temporary password
     @Test
     void adminCreatedUserMustChangeTheTemporaryPassword() throws Exception {
         AdminService admin = new AdminService(FAST_HASHER);

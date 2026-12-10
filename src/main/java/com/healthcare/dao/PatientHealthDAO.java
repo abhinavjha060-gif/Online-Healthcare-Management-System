@@ -11,13 +11,7 @@ import java.sql.ResultSet;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * DAO for the patient's health notes (conditions, allergies, medicines ...) stored as key/value
- * rows in `patient_health_info`. The values are encrypted here; access is checked per acting user
- * (the patient themself, or a doctor who has a non-cancelled appointment with them; never an admin).
- */
 public class PatientHealthDAO extends BaseDAO {
-
     public static final String CONDITIONS         = "conditions";
     public static final String PREVIOUS_DISEASES  = "previous_diseases";
     public static final String SURGERIES          = "surgeries";
@@ -30,7 +24,6 @@ public class PatientHealthDAO extends BaseDAO {
     public static final String TEST_RESULTS       = "test_results";
     public static final String MEDICAL_NOTES      = "medical_notes";
 
-    // emergency contact (the PATIENT edits these two; the phone number is in `patients`)
     public static final String EMERGENCY_NAME         = "emergency_name";
     public static final String EMERGENCY_RELATIONSHIP = "emergency_relationship";
 
@@ -45,13 +38,13 @@ public class PatientHealthDAO extends BaseDAO {
         this.cipher = cipher;
     }
 
+    //returns the cipher used for health notes
     private FieldCipher cipher() {
         return cipher != null ? cipher : FieldCipher.shared();
     }
 
-    /** All saved notes of one patient (key -> text). Missing keys are simply absent. */
+    //loads and decrypts the patient's health notes
     public Map<String, String> load(User actor, int patientId) throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.READ, "patient_health_info");
 
         Map<String, String> encrypted = execute(con -> {
@@ -77,10 +70,9 @@ public class PatientHealthDAO extends BaseDAO {
         return result;
     }
 
-    /** Saves every given key (insert or update) in one transaction. */
+    //encrypts and saves the patient's health notes
     public void save(User actor, int patientId, Map<String, String> values)
             throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.WRITE_HEALTH, "patient_health_info");
 
         String sql = "INSERT INTO patient_health_info (patient_id, field_key, field_value) VALUES (?, ?, ?) "

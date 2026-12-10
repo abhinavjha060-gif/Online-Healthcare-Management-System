@@ -2,7 +2,6 @@ package com.healthcare;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -13,26 +12,20 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class RegistrationView extends BaseView {
-
     @Override
     protected String title() {
         return "MediCare - Create Account";
     }
 
+    //builds the registration screen
     @Override
     protected Parent build(Stage stage) {
-
-        // ============================================================
-        // LEFT SIDE - BRANDING
-        // ============================================================
-
         VBox leftPanel = new VBox();
         leftPanel.setAlignment(Pos.CENTER_LEFT);
         leftPanel.setPadding(new Insets(55));
         leftPanel.setPrefWidth(430);
         leftPanel.setStyle("-fx-background-color: #12355B;");
 
-        // Logo
         HBox logoBox = new HBox(12);
         logoBox.setAlignment(Pos.CENTER_LEFT);
 
@@ -60,7 +53,6 @@ public class RegistrationView extends BaseView {
 
         logoBox.getChildren().addAll(logoShape, logoText);
 
-        // Heading
         Label heading = new Label(
                 "Create Your\nHealthcare Account"
         );
@@ -69,7 +61,6 @@ public class RegistrationView extends BaseView {
         );
         heading.setTextFill(Color.WHITE);
 
-        // Description
         Label description = new Label(
                 "Join MediCare and manage your appointments,\n" +
                         "medical records and healthcare services easily."
@@ -77,7 +68,6 @@ public class RegistrationView extends BaseView {
         description.setFont(Font.font("Segoe UI", 15));
         description.setTextFill(Color.web("#D7E6F5"));
 
-        // Features
         VBox features = new VBox(18);
 
         features.getChildren().add(
@@ -113,11 +103,6 @@ public class RegistrationView extends BaseView {
                 bottomText
         );
 
-
-        // ============================================================
-        // RIGHT SIDE - REGISTRATION FORM
-        // ============================================================
-
         StackPane rightPanel = new StackPane();
         rightPanel.setPadding(new Insets(30));
         rightPanel.setStyle("-fx-background-color: #F4F7FB;");
@@ -136,11 +121,6 @@ public class RegistrationView extends BaseView {
                         "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 25, 0.15, 0, 8);"
         );
 
-
-        // ============================================================
-        // TITLE
-        // ============================================================
-
         Label title = new Label("Create Account");
         title.setFont(
                 Font.font("Segoe UI", FontWeight.BOLD, 30)
@@ -153,15 +133,8 @@ public class RegistrationView extends BaseView {
         subtitle.setFont(Font.font("Segoe UI", 14));
         subtitle.setTextFill(Color.web("#64748B"));
 
-
-        // ============================================================
-        // BASIC INFORMATION
-        // ============================================================
-
         Label basicInfo = createSectionTitle("Basic Information");
 
-
-        // Name
         Label nameLabel = createFieldLabel("Full Name");
 
         TextField nameField = new TextField();
@@ -169,8 +142,6 @@ public class RegistrationView extends BaseView {
         nameField.setPrefHeight(45);
         styleField(nameField);
 
-
-        // Email
         Label emailLabel = createFieldLabel("Email Address");
 
         TextField emailField = new TextField();
@@ -178,19 +149,12 @@ public class RegistrationView extends BaseView {
         emailField.setPrefHeight(45);
         styleField(emailField);
 
-
-        // Phone
         Label phoneLabel = createFieldLabel("Phone Number");
 
         TextField phoneField = new TextField();
         phoneField.setPromptText("Enter your phone number");
         phoneField.setPrefHeight(45);
         styleField(phoneField);
-
-
-        // ============================================================
-        // TWO COLUMN ROW
-        // ============================================================
 
         VBox dobBox = new VBox(6);
 
@@ -207,7 +171,6 @@ public class RegistrationView extends BaseView {
                 dobLabel,
                 dobPicker
         );
-
 
         VBox genderBox = new VBox(6);
 
@@ -232,7 +195,6 @@ public class RegistrationView extends BaseView {
                 genderComboBox
         );
 
-
         HBox personalRow = new HBox(15);
 
         HBox.setHgrow(dobBox, Priority.ALWAYS);
@@ -242,11 +204,6 @@ public class RegistrationView extends BaseView {
                 dobBox,
                 genderBox
         );
-
-
-        // ============================================================
-        // BLOOD GROUP
-        // ============================================================
 
         Label bloodLabel = createFieldLabel("Blood Group");
 
@@ -269,11 +226,6 @@ public class RegistrationView extends BaseView {
 
         styleComboBox(bloodComboBox);
 
-
-        // ============================================================
-        // ADDRESS
-        // ============================================================
-
         Label addressLabel = createFieldLabel("Address");
 
         TextArea addressField = new TextArea();
@@ -293,11 +245,6 @@ public class RegistrationView extends BaseView {
                         "-fx-font-size: 14px;"
         );
 
-
-        // ============================================================
-        // EMERGENCY CONTACT
-        // ============================================================
-
         Label emergencyLabel =
                 createFieldLabel("Emergency Contact");
 
@@ -311,16 +258,9 @@ public class RegistrationView extends BaseView {
 
         styleField(emergencyField);
 
-
-        // ============================================================
-        // SECURITY INFORMATION
-        // ============================================================
-
         Label securityTitle =
                 createSectionTitle("Account Security");
 
-
-        // Password
         Label passwordLabel =
                 createFieldLabel("Password");
 
@@ -335,8 +275,6 @@ public class RegistrationView extends BaseView {
 
         styleField(passwordField);
 
-
-        // Confirm Password
         Label confirmPasswordLabel =
                 createFieldLabel("Confirm Password");
 
@@ -351,11 +289,6 @@ public class RegistrationView extends BaseView {
 
         styleField(confirmPasswordField);
 
-
-        // ============================================================
-        // TERMS
-        // ============================================================
-
         CheckBox termsCheckBox =
                 new CheckBox(
                         "I agree to the Terms & Conditions and Privacy Policy"
@@ -365,11 +298,6 @@ public class RegistrationView extends BaseView {
                 "-fx-text-fill: #64748B;" +
                         "-fx-font-size: 13px;"
         );
-
-
-        // ============================================================
-        // CREATE ACCOUNT BUTTON
-        // ============================================================
 
         Button createAccountButton =
                 new Button("Create Account");
@@ -387,11 +315,6 @@ public class RegistrationView extends BaseView {
                         "-fx-background-radius: 8;" +
                         "-fx-cursor: hand;"
         );
-
-
-        // ============================================================
-        // BACK TO LOGIN
-        // ============================================================
 
         HBox loginRow = new HBox(5);
         loginRow.setAlignment(Pos.CENTER);
@@ -417,13 +340,7 @@ public class RegistrationView extends BaseView {
                 loginLink
         );
 
-
-        // ============================================================
-        // CREATE ACCOUNT ACTION
-        // ============================================================
-
         createAccountButton.setOnAction(event -> {
-
             String name =
                     nameField.getText().trim();
 
@@ -439,10 +356,7 @@ public class RegistrationView extends BaseView {
             String confirmPassword =
                     confirmPasswordField.getText();
 
-
-            // Name validation
             if (name.isEmpty()) {
-
                 showError(
                         "Please enter your full name."
                 );
@@ -451,10 +365,7 @@ public class RegistrationView extends BaseView {
                 return;
             }
 
-
-            // Email validation
             if (email.isEmpty()) {
-
                 showError(
                         "Please enter your email address."
                 );
@@ -464,7 +375,6 @@ public class RegistrationView extends BaseView {
             }
 
             if (!email.contains("@")) {
-
                 showError(
                         "Please enter a valid email address."
                 );
@@ -473,10 +383,7 @@ public class RegistrationView extends BaseView {
                 return;
             }
 
-
-            // Phone validation
             if (phone.isEmpty()) {
-
                 showError(
                         "Please enter your phone number."
                 );
@@ -485,9 +392,7 @@ public class RegistrationView extends BaseView {
                 return;
             }
 
-
             if (phone.length() != 10) {
-
                 showError(
                         "Phone number must contain 10 digits."
                 );
@@ -496,10 +401,7 @@ public class RegistrationView extends BaseView {
                 return;
             }
 
-
-            // Gender
             if (genderComboBox.getValue() == null) {
-
                 showError(
                         "Please select your gender."
                 );
@@ -507,10 +409,7 @@ public class RegistrationView extends BaseView {
                 return;
             }
 
-
-            // Blood Group
             if (bloodComboBox.getValue() == null) {
-
                 showError(
                         "Please select your blood group."
                 );
@@ -518,10 +417,7 @@ public class RegistrationView extends BaseView {
                 return;
             }
 
-
-            // Password
             if (password.isEmpty()) {
-
                 showError(
                         "Please create a password."
                 );
@@ -530,20 +426,15 @@ public class RegistrationView extends BaseView {
                 return;
             }
 
-
             String passwordProblem = com.healthcare.service.AuthService.checkPasswordRules(password);
             if (passwordProblem != null) {
-
                 showError(passwordProblem);
 
                 passwordField.requestFocus();
                 return;
             }
 
-
-            // Confirm Password
             if (!password.equals(confirmPassword)) {
-
                 showError(
                         "Passwords do not match."
                 );
@@ -552,21 +443,13 @@ public class RegistrationView extends BaseView {
                 return;
             }
 
-
-            // Terms
             if (!termsCheckBox.isSelected()) {
-
                 showError(
                         "Please accept the Terms & Conditions."
                 );
 
                 return;
             }
-
-
-            // ========================================================
-            // SAVE TO DATABASE
-            // ========================================================
 
             String emergency = emergencyField.getText().trim();
 
@@ -581,7 +464,6 @@ public class RegistrationView extends BaseView {
             String bloodValue = bloodComboBox.getValue();
             String addressValue = addressField.getText().trim();
 
-            // hashing the password (PBKDF2) and the INSERT run in the background
             AsyncRunner.run(
                     () -> new com.healthcare.service.AuthService().registerPatient(
                             name, email, phone, password, dobValue, genderValue,
@@ -601,30 +483,19 @@ public class RegistrationView extends BaseView {
                                         "You can now sign in using your email and password.");
                         success.showAndWait();
 
-                        new LoginView().show(stage);          // return to login
+                        new LoginView().show(stage);
                     },
                     error -> showError(error instanceof com.healthcare.exception.AuthenticationException
                             ? error.getMessage() : "Database error: " + error.getMessage()),
                     createAccountButton);
         });
 
-
-        // ============================================================
-        // SIGN IN ACTION
-        // ============================================================
-
         loginLink.setOnAction(event -> {
-
             LoginView loginView =
                     new LoginView();
 
             loginView.show(stage);
         });
-
-
-        // ============================================================
-        // ADD EVERYTHING TO CARD
-        // ============================================================
 
         registrationCard.getChildren().addAll(
 
@@ -674,11 +545,6 @@ public class RegistrationView extends BaseView {
                 loginRow
         );
 
-
-        // ============================================================
-        // SCROLL PANE
-        // ============================================================
-
         ScrollPane scrollPane =
                 new ScrollPane(registrationCard);
 
@@ -694,15 +560,9 @@ public class RegistrationView extends BaseView {
                         "-fx-border-color: transparent;"
         );
 
-
         rightPanel.getChildren().add(
                 scrollPane
         );
-
-
-        // ============================================================
-        // MAIN LAYOUT
-        // ============================================================
 
         HBox mainLayout =
                 new HBox(
@@ -715,21 +575,11 @@ public class RegistrationView extends BaseView {
                 Priority.ALWAYS
         );
 
-
-        // ============================================================
-        // SCENE
-        // ============================================================
-
         return mainLayout;
     }
 
-
-    // ================================================================
-    // FEATURE CREATOR
-    // ================================================================
-
+    //creates one feature line for the side panel
     private HBox createFeature(String text) {
-
         Label check =
                 new Label("✓");
 
@@ -755,7 +605,6 @@ public class RegistrationView extends BaseView {
 
         icon.getChildren().add(check);
 
-
         Label label =
                 new Label(text);
 
@@ -766,7 +615,6 @@ public class RegistrationView extends BaseView {
         label.setFont(
                 Font.font("Segoe UI", 15)
         );
-
 
         HBox box =
                 new HBox(
@@ -782,13 +630,8 @@ public class RegistrationView extends BaseView {
         return box;
     }
 
-
-    // ================================================================
-    // FIELD LABEL
-    // ================================================================
-
+    //creates a label for a form field
     private Label createFieldLabel(String text) {
-
         Label label =
                 new Label(text);
 
@@ -807,13 +650,8 @@ public class RegistrationView extends BaseView {
         return label;
     }
 
-
-    // ================================================================
-    // SECTION TITLE
-    // ================================================================
-
+    //creates a section title label
     private Label createSectionTitle(String text) {
-
         Label label =
                 new Label(text);
 
@@ -832,13 +670,8 @@ public class RegistrationView extends BaseView {
         return label;
     }
 
-
-    // ================================================================
-    // TEXT FIELD STYLE
-    // ================================================================
-
+    //applies the common style to a text field
     private void styleField(TextInputControl field) {
-
         field.setStyle(
                 "-fx-background-color: white;" +
                         "-fx-border-color: #CBD5E1;" +
@@ -850,15 +683,10 @@ public class RegistrationView extends BaseView {
         );
     }
 
-
-    // ================================================================
-    // COMBO BOX STYLE
-    // ================================================================
-
+    //applies the common style to a combo box
     private void styleComboBox(
             ComboBox<String> comboBox
     ) {
-
         comboBox.setStyle(
                 "-fx-background-color: white;" +
                         "-fx-border-color: #CBD5E1;" +
@@ -869,15 +697,10 @@ public class RegistrationView extends BaseView {
         );
     }
 
-
-    // ================================================================
-    // DATE PICKER STYLE
-    // ================================================================
-
+    //applies the common style to a date picker
     private void styleDatePicker(
             DatePicker datePicker
     ) {
-
         datePicker.setStyle(
                 "-fx-background-color: white;" +
                         "-fx-border-color: #CBD5E1;" +
@@ -888,13 +711,8 @@ public class RegistrationView extends BaseView {
         );
     }
 
-
-    // ================================================================
-    // SPACING
-    // ================================================================
-
+    //creates an empty spacer of the given height
     private Region createSpacing(double height) {
-
         Region region =
                 new Region();
 
@@ -903,13 +721,8 @@ public class RegistrationView extends BaseView {
         return region;
     }
 
-
-    // ================================================================
-    // ERROR ALERT
-    // ================================================================
-
+    //shows an error message on the registration screen
     private void showError(String message) {
-
         Alert alert =
                 new Alert(
                         Alert.AlertType.ERROR

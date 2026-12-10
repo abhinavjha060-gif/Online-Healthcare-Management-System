@@ -28,15 +28,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Doctor "Reports" screen: totals, a month-by-month table and a CSV export, all built from the doctor's own appointments and feedback.
- */
 public class DoctorReportsView extends BaseView {
-
     private static final String NAVY = "#12355B";
     private static final String BLUE = "#2684D9";
     private static final String MUTED = "#64748B";
 
-    /** One row of the month table. */
     public static class MonthRow {
         final String month;
         int total;
@@ -52,6 +48,7 @@ public class DoctorReportsView extends BaseView {
     private List<PatientAppointment> loadedAppointments = new ArrayList<>();
     private double[] loadedRating = {0, 0};
 
+    //loads the doctor's appointments before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> {
@@ -64,15 +61,14 @@ public class DoctorReportsView extends BaseView {
 
     @Override
     protected String title() {
-        return "Reports - Online Healthcare";
+        return "MediCare - Reports";
     }
 
+    //builds the reports screen
     @Override
     protected Parent build(Stage stage) {
-
         int doctorId = UserSession.getUserId();
 
-        // ---------------- load data ----------------
         List<PatientAppointment> all = loadedAppointments;
         double[] rating = loadedRating;
         String loadError = null;
@@ -81,13 +77,12 @@ public class DoctorReportsView extends BaseView {
 
         int completed = 0;
         int cancelled = 0;
-        int active = 0;                       // Pending + Confirmed
+        int active = 0;
         Set<Integer> patients = new HashSet<>();
         Map<YearMonth, MonthRow> months = new TreeMap<>(java.util.Comparator.reverseOrder());
         DateTimeFormatter monthFormat = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
         for (PatientAppointment a : appointments) {
-
             MonthRow row = months.computeIfAbsent(
                     YearMonth.from(a.getDate()), k -> new MonthRow(k.format(monthFormat)));
             row.total++;
@@ -99,7 +94,6 @@ public class DoctorReportsView extends BaseView {
             }
         }
 
-        // ---------------- heading ----------------
         Label title = new Label("Reports");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 26));
         title.setTextFill(Color.web("#1E3A5F"));
@@ -107,7 +101,6 @@ public class DoctorReportsView extends BaseView {
         Label subtitle = new Label("A summary of your appointments, patients and ratings.");
         subtitle.setTextFill(Color.web(MUTED));
 
-        // ---------------- summary cards ----------------
         HBox cards = new HBox(15);
         cards.getChildren().addAll(
                 card("Total appointments", String.valueOf(appointments.size())),
@@ -123,7 +116,6 @@ public class DoctorReportsView extends BaseView {
             HBox.setHgrow(n, Priority.ALWAYS);
         }
 
-        // ---------------- month table ----------------
         TableView<MonthRow> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("No appointments yet."));
@@ -143,7 +135,6 @@ public class DoctorReportsView extends BaseView {
         Label message = new Label(loadError == null ? "" : loadError);
         message.setTextFill(Color.web("#C62828"));
 
-        // ---------------- buttons ----------------
         Button exportButton = new Button("Export appointments (CSV)");
         exportButton.setPrefHeight(40);
         exportButton.setDisable(appointments.isEmpty());
@@ -154,7 +145,6 @@ public class DoctorReportsView extends BaseView {
                         "-fx-cursor: hand;");
 
         exportButton.setOnAction(event -> {
-
             FileChooser chooser = new FileChooser();
             chooser.setTitle("Save appointments report");
             chooser.setInitialFileName("my-appointments-report.csv");
@@ -170,7 +160,6 @@ public class DoctorReportsView extends BaseView {
                 Files.writeString(file.toPath(), toCsv(appointments), StandardCharsets.UTF_8);
                 message.setTextFill(Color.web("#16A085"));
                 message.setText("Saved: " + file.getAbsolutePath());
-
             } catch (IOException e) {
                 e.printStackTrace();
                 message.setTextFill(Color.web("#C62828"));
@@ -185,7 +174,6 @@ public class DoctorReportsView extends BaseView {
         HBox buttons = new HBox(15, exportButton, backButton);
         buttons.setAlignment(Pos.CENTER_LEFT);
 
-        // ---------------- page ----------------
         VBox page = new VBox(20);
         page.setPadding(new Insets(30));
         page.setStyle(
@@ -206,10 +194,8 @@ public class DoctorReportsView extends BaseView {
         return root;
     }
 
-    // ------------------------------------------------------------------
-
+    //creates one summary card
     private VBox card(String heading, String value) {
-
         Label h = new Label(heading);
         h.setFont(Font.font("Segoe UI", 11));
         h.setTextFill(Color.web(MUTED));
@@ -230,16 +216,16 @@ public class DoctorReportsView extends BaseView {
         return box;
     }
 
+    //creates a table column from a heading and text getter
     private TableColumn<MonthRow, String> column(
             String heading, java.util.function.Function<MonthRow, String> getter) {
-
         TableColumn<MonthRow, String> col = new TableColumn<>(heading);
         col.setCellValueFactory(data -> new SimpleStringProperty(getter.apply(data.getValue())));
         return col;
     }
 
+    //converts the appointment list to csv text
     private static String toCsv(List<PatientAppointment> list) {
-
         StringBuilder sb = new StringBuilder("Date,Time,Patient,Reason,Status\r\n");
 
         for (PatientAppointment a : list) {
@@ -252,7 +238,7 @@ public class DoctorReportsView extends BaseView {
         return sb.toString();
     }
 
-    /** Quotes a CSV value (and guards against spreadsheet formula injection). */
+    //escapes one value for csv
     private static String csv(String value) {
         String v = value == null ? "" : value;
         if (!v.isEmpty() && "=+-@".indexOf(v.charAt(0)) >= 0) {

@@ -9,12 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** DAO for doctors: reads from the `doctors` and `users` tables (a JOIN). */
 public class DoctorDAO extends BaseDAO implements Repository<DoctorInfo, Integer> {
-
     private static final String SELECT = "SELECT d.doctor_id, u.full_name, d.specialization "
             + "FROM doctors d JOIN users u ON u.user_id = d.doctor_id WHERE u.status = 'Active' ";
 
+    //returns all doctors
     @Override
     public List<DoctorInfo> findAll() throws DataAccessException {
         return execute(con -> {
@@ -29,6 +28,7 @@ public class DoctorDAO extends BaseDAO implements Repository<DoctorInfo, Integer
         });
     }
 
+    //returns one doctor by id
     @Override
     public Optional<DoctorInfo> findById(Integer doctorId) throws DataAccessException {
         return execute(con -> {
@@ -43,12 +43,7 @@ public class DoctorDAO extends BaseDAO implements Repository<DoctorInfo, Integer
         });
     }
 
-    /** Kept for the existing screens. */
-    public List<DoctorInfo> getAllDoctors() throws DataAccessException {
-        return findAll();
-    }
-
-    /** @return the doctor's speciality (empty text if the doctor has no row yet) */
+    //returns the doctor's specialization
     public String getSpecialization(int doctorId) throws DataAccessException {
         return execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(
@@ -61,19 +56,20 @@ public class DoctorDAO extends BaseDAO implements Repository<DoctorInfo, Integer
         });
     }
 
-    /** @return false only when the doctor has switched "available for consultation" off */
+    //checks if the doctor accepts appointments
     public boolean isAvailable(int doctorId) throws DataAccessException {
         return execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(
                     "SELECT available FROM doctor_availability WHERE doctor_id = ?")) {
                 ps.setInt(1, doctorId);
                 try (ResultSet rs = ps.executeQuery()) {
-                    return !rs.next() || rs.getBoolean(1);   // no row = available
+                    return !rs.next() || rs.getBoolean(1);
                 }
             }
         });
     }
 
+    //switches the doctor's availability on or off
     public void setAvailable(int doctorId, boolean available) throws DataAccessException {
         execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(

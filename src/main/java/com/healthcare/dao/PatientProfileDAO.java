@@ -10,10 +10,7 @@ import java.sql.ResultSet;
 import java.sql.Types;
 import java.time.LocalDate;
 
-/** DAO for the patient's own profile (`users` + `patients` tables), checked per acting user. */
 public class PatientProfileDAO extends BaseDAO {
-
-    /** The profile fields that exist in the database. */
     public static class Profile {
         public final int patientId;
         public final String fullName;
@@ -46,9 +43,8 @@ public class PatientProfileDAO extends BaseDAO {
 
     private final AuditDAO audit = new AuditDAO();
 
-    /** @return the profile, or null if there is no such patient */
+    //loads the patient's profile
     public Profile load(User actor, int patientId) throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.READ, "patient_profile");
 
         String sql = "SELECT u.user_id, u.full_name, u.email, u.phone, u.created_at, "
@@ -76,16 +72,14 @@ public class PatientProfileDAO extends BaseDAO {
         return profile;
     }
 
-    /** Updates `users` and `patients` together (one transaction). Only the patient themself may do this. */
+    //saves the patient's profile
     public Result save(User actor, int patientId, String fullName, String email, String phone,
                        LocalDate dob, String gender, String bloodGroup, String address, String emergencyPhone)
             throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.WRITE_PROFILE, "patient_profile");
 
         String userSql = "UPDATE users SET full_name = ?, email = ?, phone = ? WHERE user_id = ?";
 
-        // INSERT ... ON DUPLICATE KEY keeps working for admin-created patients without a row in `patients`.
         String patientSql = "INSERT INTO patients "
                 + "(patient_id, date_of_birth, gender, blood_group, address, emergency_phone) "
                 + "VALUES (?, ?, ?, ?, ?, ?) "
@@ -127,6 +121,7 @@ public class PatientProfileDAO extends BaseDAO {
         return Result.SAVED;
     }
 
+    //turns empty text into null
     private static String blank(String s) {
         return (s == null || s.trim().isEmpty()) ? null : s.trim();
     }

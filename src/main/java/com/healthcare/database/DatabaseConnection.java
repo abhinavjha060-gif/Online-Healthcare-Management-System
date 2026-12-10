@@ -12,30 +12,13 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Opens connections to the MySQL database.
- * <p>Each setting is looked up in this order (first hit wins):
- * <ol>
- *   <li>environment variable  DB_URL, DB_USER, DB_PASSWORD, DB_SSL_MODE</li>
- *   <li>JVM option            -Ddb.url=... -Ddb.user=... -Ddb.password=...</li>
- *   <li>the user file         ~/.medicare/db.properties   (written by the first-run dialog)</li>
- *   <li>a file                ./db.properties             (next to where the app is started)</li>
- *   <li>the bundled file      /db.properties on the classpath (placeholder password)</li>
- *   <li>built-in defaults     localhost, healthcare_db, root, empty password</li>
- * </ol>
- * Thread-safety: the loaded files live in a <code>volatile</code> {@link Properties} reference that
- * is only ever replaced as a whole ({@link #reload()}) and never modified afterwards, so any
- * thread sees either the complete old or the complete new configuration.
- */
 public final class DatabaseConnection {
-
     public static final String DEFAULT_DB_NAME = "healthcare_db";
 
     private static final String DEFAULT_URL  = "jdbc:mysql://localhost:3306/" + DEFAULT_DB_NAME;
     private static final String DEFAULT_USER = "root";
     private static final String DEFAULT_SSL  = "PREFERRED";
 
-    /** Replaced as a whole by reload(); never mutated after it is published. */
     private static volatile Properties fileConfig = loadFileConfig();
 
     private static volatile String lastError = null;
@@ -43,11 +26,7 @@ public final class DatabaseConnection {
 
     private DatabaseConnection() { }
 
-    // ------------------------------------------------------------------
-    // connections
-    // ------------------------------------------------------------------
-
-    /** @return an open connection to the application database, or null (see {@link #getLastError()}) */
+    //opens a connection to the application database, null on failure
     public static Connection getConnection() {
         try {
             Connection con = open(getUrl());
@@ -62,12 +41,12 @@ public final class DatabaseConnection {
         }
     }
 
-    /** Opens a connection to any URL with the configured user and password. */
+    //opens a connection to the given url
     public static Connection open(String url) throws SQLException {
         return DriverManager.getConnection(withSslMode(url), user(), password());
     }
 
-    /** The configured URL without the database name, e.g. jdbc:mysql://localhost:3306/ */
+    //returns the server url without the database name
     public static String serverUrl() {
         String url = stripQuery(getUrl());
         int schemeEnd = url.indexOf("//");
@@ -75,7 +54,7 @@ public final class DatabaseConnection {
         return slash < 0 ? url + "/" : url.substring(0, slash + 1);
     }
 
-    /** Name of the database inside the configured URL (healthcare_db unless DB_URL says otherwise). */
+    //returns the database name from the url
     public static String databaseName() {
         String url = stripQuery(getUrl());
         int schemeEnd = url.indexOf("//");
@@ -84,18 +63,18 @@ public final class DatabaseConnection {
         return name.isEmpty() ? DEFAULT_DB_NAME : name;
     }
 
-    /** Checks that the MySQL SERVER accepts the configured user / password (the database may not exist yet). */
+    //checks that the MySQL server accepts the configured login
     public static void testServer() throws SQLException {
         open(serverUrl()).close();
     }
 
-    /** Same check with credentials typed in the dialog (nothing is saved). */
+    //checks that the server accepts the given login
     public static void testServer(String host, int port, String user, String password) throws SQLException {
         String url = withSslMode("jdbc:mysql://" + host + ":" + port + "/");
         DriverManager.getConnection(url, user, password).close();
     }
 
-    /** Quick check used by tests and diagnostics. */
+    //checks if the database can be reached
     public static boolean isAvailable() {
         try (Connection con = getConnection()) {
             return con != null;
@@ -112,20 +91,16 @@ public final class DatabaseConnection {
         return lastException;
     }
 
-    /** The JDBC URL in use (never contains the password) - for messages. */
     public static String getUrl() {
         return setting("DB_URL", "db.url", DEFAULT_URL);
     }
 
-    // ------------------------------------------------------------------
-    // user configuration (~/.medicare/db.properties)
-    // ------------------------------------------------------------------
-
+    //returns the user's settings file
     public static Path userConfigFile() {
         return Paths.get(System.getProperty("user.home"), ".medicare", "db.properties");
     }
 
-    /** Saves the credentials typed in the first-run dialog and makes them active at once. */
+    //saves the login details typed in the dialog
     public static void saveUserConfig(String host, int port, String user, String password) throws IOException {
         Properties props = new Properties();
         props.setProperty("db.url", "jdbc:mysql://" + host + ":" + port + "/" + databaseName());
@@ -140,31 +115,31 @@ public final class DatabaseConnection {
         try {
             Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"));
         } catch (UnsupportedOperationException | IOException ignored) {
-            // Windows: the file is inside the user's own profile folder
         }
         reload();
     }
 
-    /** Re-reads the property files (after the dialog saved new credentials). */
+    //reads the settings files again
     public static void reload() {
         fileConfig = loadFileConfig();
     }
 
-    // ------------------------------------------------------------------
-
+    //returns the configured database user
     private static String user() {
         return setting("DB_USER", "db.user", DEFAULT_USER);
     }
 
+    //returns the configured database password
     private static String password() {
         return setting("DB_PASSWORD", "db.password", "");
     }
 
+    //returns the configured ssl mode
     private static String sslMode() {
         return setting("DB_SSL_MODE", "db.sslMode", DEFAULT_SSL);
     }
 
-    /** Adds sslMode=... to MySQL URLs that do not name one (encrypted connection when the server offers it). */
+    //adds the ssl mode to the url
     private static String withSslMode(String url) {
         if (!url.startsWith("jdbc:mysql:") || url.contains("sslMode=")) {
             return url;
@@ -172,11 +147,13 @@ public final class DatabaseConnection {
         return url + (url.contains("?") ? "&" : "?") + "sslMode=" + sslMode();
     }
 
+    //removes the query part from a url
     private static String stripQuery(String url) {
         int q = url.indexOf('?');
         return q < 0 ? url : url.substring(0, q);
     }
 
+    //reads a setting from environment, jvm option, file or default
     private static String setting(String envName, String propName, String fallback) {
         String value = System.getenv(envName);
         if (value == null || value.isEmpty()) {
@@ -188,7 +165,7 @@ public final class DatabaseConnection {
         return value == null ? fallback : value;
     }
 
-    /** Later sources override earlier ones: bundled < ./db.properties < ~/.medicare/db.properties. */
+    //loads the settings files, later ones override earlier ones
     private static Properties loadFileConfig() {
         Properties props = new Properties();
 
@@ -205,6 +182,7 @@ public final class DatabaseConnection {
         return props;
     }
 
+    //loads one settings file if it exists
     private static void load(Properties props, Path file) {
         if (Files.isRegularFile(file)) {
             try (InputStream in = Files.newInputStream(file)) {

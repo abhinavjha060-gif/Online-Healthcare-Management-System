@@ -13,14 +13,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/**
- * Forgot password in three steps: 1) e-mail, 2) the 6-digit code, 3) the new password.
- * The code is issued by an administrator (User Management -> Generate Reset Code) and works
- * once, for 10 minutes. Step 1 always shows the same text whether the account exists or not,
- * so the screen cannot be used to discover which e-mails are registered.
- */
 public class ForgotPasswordView extends BaseView {
-
     private final String presetEmail;
     private final ResetService resetService = new ResetService();
 
@@ -33,17 +26,15 @@ public class ForgotPasswordView extends BaseView {
         return "MediCare - Reset password";
     }
 
+    //builds the forgot password screen
     @Override
     protected Parent build(Stage stage) {
-
-        // ---------------- step 1: e-mail ----------------
         TextField emailField = new TextField(presetEmail);
         emailField.setPromptText("Registered email");
         Button toCode = new Button("Continue");
         VBox step1 = step("Step 1 of 3 - Your email",
                 "Enter the email address of your account.", emailField, toCode);
 
-        // ---------------- step 2: code ----------------
         TextField codeField = new TextField();
         codeField.setPromptText("6-digit code");
         Button toPassword = new Button("Continue");
@@ -53,7 +44,6 @@ public class ForgotPasswordView extends BaseView {
         VBox step2 = step("Step 2 of 3 - Reset code", null, codeField, toPassword);
         step2.getChildren().add(1, note);
 
-        // ---------------- step 3: new password ----------------
         PasswordField newPassword = new PasswordField();
         newPassword.setPromptText("New password (min 8 characters, letters and digits)");
         PasswordField confirm = new PasswordField();
@@ -118,7 +108,7 @@ public class ForgotPasswordView extends BaseView {
                     ex -> {
                         if (ex instanceof AuthenticationException) {
                             error(message, ex.getMessage());
-                            show(step2, step1, step2, step3);      // let the user type the code again
+                            show(step2, step1, step2, step3);
                         } else {
                             error(message, "Database error: " + ex.getMessage());
                         }
@@ -138,6 +128,7 @@ public class ForgotPasswordView extends BaseView {
         return root;
     }
 
+    //creates one step (heading, text and controls) of the reset flow
     private static VBox step(String heading, String text, javafx.scene.Node... nodes) {
         Label title = new Label(heading);
         title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0F2A47;");
@@ -149,6 +140,7 @@ public class ForgotPasswordView extends BaseView {
         return box;
     }
 
+    //creates a small grey label
     private static Label small(String text) {
         Label label = new Label(text);
         label.setWrapText(true);
@@ -157,6 +149,7 @@ public class ForgotPasswordView extends BaseView {
         return label;
     }
 
+    //shows one step and hides the others
     private static void show(VBox visible, VBox... all) {
         for (VBox box : all) {
             box.setVisible(box == visible);
@@ -164,6 +157,7 @@ public class ForgotPasswordView extends BaseView {
         }
     }
 
+    //shows an error text in a label
     private static void error(Label label, String text) {
         label.setText(text);
         label.setStyle("-fx-text-fill: #B91C1C; -fx-font-size: 13px;");

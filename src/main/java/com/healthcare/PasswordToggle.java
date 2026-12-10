@@ -13,7 +13,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
 public final class PasswordToggle {
-
     private static final String EYE =
             "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5z"
                     + "M12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"
@@ -30,8 +29,8 @@ public final class PasswordToggle {
 
     private PasswordToggle() { }
 
+    //wraps a password field with a show/hide button
     public static StackPane wrap(PasswordField passwordField) {
-
         passwordField.setStyle(passwordField.getStyle() + ";-fx-padding: 0 42 0 14;");
 
         TextField visibleField = new TextField();
@@ -46,7 +45,6 @@ public final class PasswordToggle {
         visibleField.setVisible(false);
         visibleField.setManaged(false);
 
-        // pressing Enter in the visible field behaves like Enter in the password field
         visibleField.setOnAction(e ->
                 Event.fireEvent(passwordField, new ActionEvent(visibleField, passwordField)));
 
@@ -64,7 +62,6 @@ public final class PasswordToggle {
         eyeButton.setStyle("-fx-background-color: transparent; -fx-padding: 4 8 4 8;");
 
         eyeButton.setOnAction(e -> {
-
             boolean show = !visibleField.isVisible();
 
             visibleField.setVisible(show);
@@ -75,7 +72,6 @@ public final class PasswordToggle {
             icon.setContent(show ? EYE_OFF : EYE);
             eyeButton.getTooltip().setText(show ? "Hide password" : "Show password");
 
-            // keep the cursor in whichever field is showing
             (show ? visibleField : passwordField).requestFocus();
             (show ? visibleField : passwordField).positionCaret(
                     (show ? visibleField : passwordField).getText().length());

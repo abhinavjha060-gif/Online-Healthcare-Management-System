@@ -11,6 +11,7 @@ import com.healthcare.model.AppointmentRow;
 import com.healthcare.model.DoctorInfo;
 import com.healthcare.model.Permission;
 import com.healthcare.model.User;
+import com.healthcare.model.UserSession;
 import com.healthcare.security.PasswordHasher;
 import com.healthcare.security.Pbkdf2PasswordHasher;
 
@@ -20,13 +21,10 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
-/** Administration: users, appointments, analytics and reset codes. Admins never touch clinical content. */
 public class AdminService {
-
-    /** Result of creating a user, including the one-time temporary password. */
     public static class CreatedUser {
         public final UserAdminDAO.Result result;
-        public final String temporaryPassword;      // null unless result == OK
+        public final String temporaryPassword;
 
         CreatedUser(UserAdminDAO.Result result, String temporaryPassword) {
             this.result = result;
@@ -53,13 +51,12 @@ public class AdminService {
         this.resets = new ResetService(hasher);
     }
 
-    // ---------------------------------------------------------------- users
-
+    //returns all users
     public List<UserAdminDAO.UserRow> allUsers() throws DataAccessException {
         return users.findAll();
     }
 
-    /** Creates the user with a random temporary password that must be changed at the first login. */
+    //adds a user with a random temporary password
     public CreatedUser addUser(User admin, String name, String email, String role, String specialization)
             throws AccessDeniedException, DataAccessException {
         require(admin, Permission.MANAGE_USERS);
@@ -69,83 +66,121 @@ public class AdminService {
         return new CreatedUser(result, result == UserAdminDAO.Result.OK ? temporary : null);
     }
 
-    public UserAdminDAO.Result updateUser(int userId, String name, String email) throws DataAccessException {
-        return users.updateUser(userId, name, email);
+    //changes the name and email of a user
+    public UserAdminDAO.Result updateUser(int userId, String name, String email)
+            throws AccessDeniedException, DataAccessException {
+        require(UserSession.getCurrentUser(), Permission.MANAGE_USERS);
+        UserAdminDAO.Result result = users.updateUser(userId, name, email);
+        if (result == UserAdminDAO.Result.OK) {
+            new AuditDAO().logCurrentQuietly(AuditDAO.USER_ADMIN, "user", String.valueOf(userId),
+                    "name/email edited");
+        }
+        return result;
     }
 
-    public boolean setStatus(int userId, String status) throws DataAccessException {
-        return users.setStatus(userId, status);
+    //activates or deactivates a user
+    public boolean setStatus(int userId, String status) throws AccessDeniedException, DataAccessException {
+        require(UserSession.getCurrentUser(), Permission.MANAGE_USERS);
+        boolean changed = users.setStatus(userId, status);
+        if (changed) {
+            new AuditDAO().logCurrentQuietly(AuditDAO.USER_ADMIN, "user", String.valueOf(userId),
+                    "status set to " + status);
+        }
+        return changed;
     }
 
-    public boolean deleteUser(int userId) throws DataAccessException {
-        return users.delete(userId);
+    //deletes a user; refused when it would destroy medical records (deactivate instead)
+    public boolean deleteUser(int userId) throws AccessDeniedException, DataAccessException {
+        require(UserSession.getCurrentUser(), Permission.MANAGE_USERS);
+        if (users.hasClinicalRecords(userId)) {
+            new AuditDAO().logQuietly(UserSession.getCurrentUser(), AuditDAO.USER_ADMIN, "user",
+                    String.valueOf(userId), "delete refused: user has medical records", false);
+            throw new DataAccessException("This user has medical records and deleting would destroy them. "
+                    + "Use Activate / Deactivate to block the login instead.");
+        }
+        String who = users.findById(userId)
+                .map(u -> u.email + " (" + u.role + ")")
+                .orElse("user " + userId);
+        boolean deleted = users.delete(userId);
+        if (deleted) {
+            new AuditDAO().logCurrentQuietly(AuditDAO.USER_ADMIN, "user", String.valueOf(userId),
+                    "deleted " + who);
+        }
+        return deleted;
     }
 
-    /** Generates a password reset code for a user (the admin tells it to the user). */
+    //creates a password reset code for a user
     public String generateResetCode(User admin, int userId) throws AccessDeniedException, DataAccessException {
         return resets.issueCode(admin, userId);
     }
 
-    // --------------------------------------------------------- appointments
-
+    //returns all appointments
     public List<AppointmentRow> allAppointments() throws DataAccessException {
         return appointments.findAll();
     }
 
+    //returns the active patients
     public List<AdminAppointmentDAO.PatientItem> patients() throws DataAccessException {
         return appointments.getPatients();
     }
 
+    //returns the doctors
     public List<DoctorInfo> doctors() throws DataAccessException {
         return doctors.findAll();
     }
 
+    //schedules an appointment for a patient
     public String schedule(int patientId, int doctorId, LocalDate date, LocalTime time, String reason)
             throws DataAccessException {
         return appointments.schedule(patientId, doctorId, date, time, reason);
     }
 
+    //moves an appointment to a new date and time
     public String reschedule(int appointmentId, LocalDate date, LocalTime time) throws DataAccessException {
         return appointments.reschedule(appointmentId, date, time);
     }
 
+    //confirms an appointment
     public boolean confirm(int appointmentId) throws DataAccessException {
         return appointments.confirm(appointmentId);
     }
 
+    //cancels an appointment
     public boolean cancel(int appointmentId) throws DataAccessException {
         return appointments.cancel(appointmentId);
     }
 
+    //deletes an appointment
     public boolean deleteAppointment(int appointmentId) throws DataAccessException {
         return appointments.delete(appointmentId);
     }
 
-    /** Free slots for the admin's schedule form (same rules as patient booking). */
+    //returns the free slots of a doctor on one date
     public List<LocalTime> freeSlots(int doctorId, LocalDate date, int slotMinutes) throws DataAccessException {
         return new com.healthcare.dao.AppointmentDAO().getAvailableSlots(doctorId, date, slotMinutes);
     }
 
-    // ------------------------------------------------------------ analytics
-
+    //returns the numbers for the dashboard cards
     public int[] dashboardCounts() throws DataAccessException {
         return analytics.getDashboardCounts();
     }
 
+    //returns the analytics totals
     public int[] totals() throws DataAccessException {
         return analytics.getTotals();
     }
 
+    //returns the appointment counts per status
     public Map<com.healthcare.model.AppointmentStatus, Integer> statusCounts() throws DataAccessException {
         return analytics.getStatusCounts();
     }
 
+    //returns the statistics per doctor
     public List<AnalyticsDAO.DoctorStat> doctorStats() throws DataAccessException {
         return analytics.getDoctorStats();
     }
 
-    // -------------------------------------------------------------- helpers
-
+    //throws if the admin does not have the permission
     private static void require(User admin, Permission permission) throws AccessDeniedException {
         if (admin == null || !admin.can(permission)) {
             new AuditDAO().logQuietly(admin, AuditDAO.ACCESS_DENIED, "admin", null, permission.name(), false);
@@ -153,12 +188,13 @@ public class AdminService {
         }
     }
 
+    //creates a random password that follows the rules
     static String randomPassword(int length) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < length - 2; i++) {
             sb.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
         }
-        // the password rules need a letter and a digit
+
         sb.append("aA".charAt(RANDOM.nextInt(2)));
         sb.append((char) ('2' + RANDOM.nextInt(8)));
         return sb.toString();

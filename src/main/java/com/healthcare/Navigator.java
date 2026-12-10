@@ -7,7 +7,6 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 public final class Navigator {
-
     public static final double DEFAULT_WIDTH = 1400;
     public static final double DEFAULT_HEIGHT = 850;
 
@@ -16,16 +15,16 @@ public final class Navigator {
 
     private Navigator() { }
 
+    //shows a screen in the window without extra stylesheets
     public static void show(Stage stage, Parent root, String title) {
         show(stage, root, title, new String[0]);
     }
 
+    //shows a screen in the window, reusing the scene if there is one
     public static void show(Stage stage, Parent root, String title, String... stylesheets) {
-
         Scene scene = stage.getScene();
 
         if (scene == null) {
-            // very first screen: create the scene once, sized to fit the user's monitor
             Rectangle2D area = Screen.getPrimary().getVisualBounds();
             double width = Math.min(DEFAULT_WIDTH, area.getWidth());
             double height = Math.min(DEFAULT_HEIGHT, area.getHeight());
@@ -33,9 +32,7 @@ public final class Navigator {
             scene = new Scene(root, width, height);
             applyStylesheets(scene, stylesheets);
             stage.setScene(scene);
-
         } else {
-            // later screens: same scene, same window - only the content changes
             applyStylesheets(scene, stylesheets);
             scene.setRoot(root);
         }
@@ -49,6 +46,7 @@ public final class Navigator {
         }
     }
 
+    //replaces the stylesheets of the scene
     private static void applyStylesheets(Scene scene, String... stylesheets) {
         scene.getStylesheets().clear();
         for (String css : stylesheets) {

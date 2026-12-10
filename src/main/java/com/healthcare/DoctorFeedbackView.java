@@ -2,7 +2,6 @@ package com.healthcare;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -12,10 +11,10 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class DoctorFeedbackView extends BaseView {
-
     private java.util.List<com.healthcare.dao.FeedbackDAO.FeedbackItem> feedbackItems = new java.util.ArrayList<>();
     private double[] summaryData = {0, 0};
 
+    //loads the feedback list before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> {
@@ -28,16 +27,12 @@ public class DoctorFeedbackView extends BaseView {
 
     @Override
     protected String title() {
-        return "Patient Feedback - Online Healthcare";
+        return "MediCare - Patient Feedback";
     }
 
+    //builds the patient feedback screen
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================
-        // TITLE
-        // =========================
-
         Label title = new Label("Patient Feedback");
 
         title.setFont(
@@ -55,10 +50,6 @@ public class DoctorFeedbackView extends BaseView {
         subtitle.setTextFill(
                 Color.web("#607D8B")
         );
-
-        // =========================
-        // FEEDBACK TABLE
-        // =========================
 
         TableView<Feedback> table =
                 new TableView<>();
@@ -90,10 +81,6 @@ public class DoctorFeedbackView extends BaseView {
                 feedbackColumn
         );
 
-        // =========================
-        // LOAD FROM DATABASE
-        // =========================
-
         int doctorId = com.healthcare.model.UserSession.getUserId();
 
         Label summaryLabel = new Label();
@@ -112,10 +99,6 @@ public class DoctorFeedbackView extends BaseView {
         }
 
         table.setPrefHeight(350);
-
-        // =========================
-        // VIEW FEEDBACK
-        // =========================
 
         Label selectedFeedback =
                 new Label("Select a feedback to view details.");
@@ -138,16 +121,12 @@ public class DoctorFeedbackView extends BaseView {
                         "-fx-cursor: hand;"
         );
 
-        // shows the selected feedback in its own dialog (a small label under the table was
-        // easy to miss, so the button looked as if it did nothing)
         Runnable showSelected = () -> {
-
             Feedback selected =
                     table.getSelectionModel()
                             .getSelectedItem();
 
             if (selected == null) {
-
                 selectedFeedback.setText("Please select a feedback first.");
                 selectedFeedback.setTextFill(Color.RED);
 
@@ -178,7 +157,6 @@ public class DoctorFeedbackView extends BaseView {
 
         viewButton.setOnAction(event -> showSelected.run());
 
-        // double-click a row = same as the button
         table.setOnMouseClicked(event -> {
             if (event.getClickCount() == 2) {
                 showSelected.run();
@@ -188,24 +166,15 @@ public class DoctorFeedbackView extends BaseView {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("No feedback received yet."));
 
-        // =========================
-        // BACK BUTTON
-        // =========================
-
         Button backButton =
                 new Button("← Back to Dashboard");
 
         backButton.setOnAction(event -> {
-
             DoctorDashboard dashboard =
                     new DoctorDashboard();
 
             dashboard.show(stage);
         });
-
-        // =========================
-        // BUTTON AREA
-        // =========================
 
         HBox buttons =
                 new HBox(15);
@@ -218,10 +187,6 @@ public class DoctorFeedbackView extends BaseView {
                 viewButton,
                 backButton
         );
-
-        // =========================
-        // CARD
-        // =========================
 
         VBox card =
                 new VBox(20);
@@ -246,10 +211,6 @@ public class DoctorFeedbackView extends BaseView {
                 buttons
         );
 
-        // =========================
-        // ROOT
-        // =========================
-
         StackPane root =
                 new StackPane();
 
@@ -263,19 +224,10 @@ public class DoctorFeedbackView extends BaseView {
 
         root.getChildren().add(card);
 
-        // =========================
-        // SCENE
-        // =========================
-
         return root;
     }
 
-    // =====================================================
-    // FEEDBACK MODEL
-    // =====================================================
-
     public static class Feedback {
-
         private final javafx.beans.property.SimpleStringProperty patient;
         private final javafx.beans.property.SimpleStringProperty rating;
         private final javafx.beans.property.SimpleStringProperty feedback;
@@ -285,7 +237,6 @@ public class DoctorFeedbackView extends BaseView {
                 String rating,
                 String feedback
         ) {
-
             this.patient =
                     new javafx.beans.property.SimpleStringProperty(
                             patient

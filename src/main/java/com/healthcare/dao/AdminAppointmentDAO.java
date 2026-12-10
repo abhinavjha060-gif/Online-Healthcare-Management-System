@@ -12,9 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** DAO for the admin's Appointment Management screen. */
 public class AdminAppointmentDAO extends BaseDAO implements Repository<AppointmentRow, Integer> {
-
     private static final String SELECT = "SELECT a.appointment_id, a.doctor_id, up.full_name AS patient_name, "
             + "ud.full_name AS doctor_name, a.appointment_date, a.appointment_time, a.status "
             + "FROM appointments a "
@@ -23,6 +21,7 @@ public class AdminAppointmentDAO extends BaseDAO implements Repository<Appointme
 
     private final AuditDAO audit = new AuditDAO();
 
+    //converts one result row into an appointment row
     private static AppointmentRow map(ResultSet rs) throws SQLException {
         return new AppointmentRow(rs.getInt("appointment_id"), rs.getInt("doctor_id"),
                 rs.getString("patient_name"), rs.getString("doctor_name"),
@@ -30,7 +29,7 @@ public class AdminAppointmentDAO extends BaseDAO implements Repository<Appointme
                 rs.getString("status"));
     }
 
-    /** Every appointment, with patient and doctor names (JOIN of 3 tables). */
+    //returns every appointment for the admin list
     @Override
     public List<AppointmentRow> findAll() throws DataAccessException {
         return execute(con -> {
@@ -46,6 +45,7 @@ public class AdminAppointmentDAO extends BaseDAO implements Repository<Appointme
         });
     }
 
+    //returns one appointment by id
     @Override
     public Optional<AppointmentRow> findById(Integer appointmentId) throws DataAccessException {
         return execute(con -> {
@@ -58,11 +58,6 @@ public class AdminAppointmentDAO extends BaseDAO implements Repository<Appointme
         });
     }
 
-    public List<AppointmentRow> getAll() throws DataAccessException {
-        return findAll();
-    }
-
-    /** One patient, as shown in the "Schedule appointment" drop-down. */
     public static class PatientItem {
         public final int id;
         public final String name;
@@ -73,7 +68,7 @@ public class AdminAppointmentDAO extends BaseDAO implements Repository<Appointme
         }
     }
 
-    /** All active patients (for the admin's "Schedule Appointment" form). */
+    //returns the active patients for the schedule form
     public List<PatientItem> getPatients() throws DataAccessException {
         return execute(con -> {
             List<PatientItem> list = new ArrayList<>();
@@ -90,15 +85,9 @@ public class AdminAppointmentDAO extends BaseDAO implements Repository<Appointme
         });
     }
 
-    /**
-     * Admin schedules an appointment for a patient with the same rules as the patient's own
-     * booking (working hours + the unique slot key).
-     *
-     * @return null when booked, otherwise a message to show to the admin
-     */
+    //schedules an appointment for a patient, returns the result text
     public String schedule(int patientId, int doctorId, LocalDate date, LocalTime time, String reason)
             throws DataAccessException {
-
         if (date.isBefore(LocalDate.now())) {
             return "You cannot schedule an appointment in the past.";
         }
@@ -120,14 +109,8 @@ public class AdminAppointmentDAO extends BaseDAO implements Repository<Appointme
                 : "Could not schedule the appointment. Please try again.";
     }
 
-    /**
-     * Moves a Pending / Confirmed appointment to a new date and time (same doctor). The UPDATE
-     * is protected by the same unique key: a clash makes the database answer 1062.
-     *
-     * @return null when moved, otherwise a message to show to the admin
-     */
+    //moves an appointment to a new date and time
     public String reschedule(int appointmentId, LocalDate date, LocalTime time) throws DataAccessException {
-
         if (date.isBefore(LocalDate.now())) {
             return "You cannot move an appointment to a past date.";
         }
@@ -174,24 +157,25 @@ public class AdminAppointmentDAO extends BaseDAO implements Repository<Appointme
         return null;
     }
 
-    /** Pending -> Confirmed. */
+    //confirms an appointment
     public boolean confirm(int appointmentId) throws DataAccessException {
         return update("UPDATE appointments SET status = 'Confirmed' "
                 + "WHERE appointment_id = ? AND status = 'Pending'", appointmentId, "Confirmed by admin");
     }
 
-    /** Pending/Confirmed -> Cancelled. */
+    //cancels an appointment
     public boolean cancel(int appointmentId) throws DataAccessException {
         return update("UPDATE appointments SET status = 'Cancelled' "
                 + "WHERE appointment_id = ? AND status IN ('Pending', 'Confirmed')",
                 appointmentId, "Cancelled by admin");
     }
 
-    /** Removes the appointment row completely. */
+    //deletes an appointment
     public boolean delete(int appointmentId) throws DataAccessException {
         return update("DELETE FROM appointments WHERE appointment_id = ?", appointmentId, "Deleted by admin");
     }
 
+    //runs an update statement and writes the audit entry
     private boolean update(String sql, int appointmentId, String what) throws DataAccessException {
         boolean changed = execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(sql)) {

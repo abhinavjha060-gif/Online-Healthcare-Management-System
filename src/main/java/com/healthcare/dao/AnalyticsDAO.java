@@ -10,16 +10,13 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/** Aggregate queries (COUNT, GROUP BY, AVG) for the Performance Analytics screen. */
 public class AnalyticsDAO extends BaseDAO {
-
-    /** Row of the doctor performance table. */
     public static class DoctorStat {
         public final String doctorName;
         public final String specialization;
         public final int totalAppointments;
         public final int completed;
-        public final String avgRating;      // "4.50" or "-" if no feedback yet
+        public final String avgRating;
 
         public DoctorStat(String doctorName, String specialization,
                           int totalAppointments, int completed, String avgRating) {
@@ -31,19 +28,19 @@ public class AnalyticsDAO extends BaseDAO {
         }
     }
 
-    /** @return {total users, total doctors, total patients, total appointments} */
     public int[] getTotals() throws DataAccessException {
         return counts("SELECT (SELECT COUNT(*) FROM users), (SELECT COUNT(*) FROM doctors), "
                 + "(SELECT COUNT(*) FROM patients), (SELECT COUNT(*) FROM appointments)");
     }
 
-    /** @return {total users, today's appointments, doctors, patients} for the admin dashboard */
+    //returns the totals shown on the admin dashboard
     public int[] getDashboardCounts() throws DataAccessException {
         return counts("SELECT (SELECT COUNT(*) FROM users), "
                 + "(SELECT COUNT(*) FROM appointments WHERE appointment_date = CURDATE()), "
                 + "(SELECT COUNT(*) FROM doctors), (SELECT COUNT(*) FROM patients)");
     }
 
+    //runs a count query and returns the numbers
     private int[] counts(String sql) throws DataAccessException {
         return execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
@@ -53,7 +50,7 @@ public class AnalyticsDAO extends BaseDAO {
         });
     }
 
-    /** Number of appointments per status (GROUP BY); every status is present, 0 when none. */
+    //returns the number of appointments per status
     public Map<AppointmentStatus, Integer> getStatusCounts() throws DataAccessException {
         return execute(con -> {
             Map<AppointmentStatus, Integer> map = new EnumMap<>(AppointmentStatus.class);
@@ -74,7 +71,7 @@ public class AnalyticsDAO extends BaseDAO {
         });
     }
 
-    /** Doctor-wise appointments and average rating (from the v_doctor_performance view). */
+    //returns appointments, completed visits and rating per doctor
     public List<DoctorStat> getDoctorStats() throws DataAccessException {
         String sql = "SELECT doctor_name, specialization, total_appointments, completed, avg_rating "
                 + "FROM v_doctor_performance ORDER BY total_appointments DESC, doctor_name";

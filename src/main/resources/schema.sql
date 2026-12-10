@@ -1,8 +1,3 @@
--- MediCare schema. Runs automatically at start-up (DatabaseInitializer);
--- every statement is idempotent, so running it again changes nothing.
--- users: everybody who can log in (Patient / Doctor / Admin)
-
-
 CREATE TABLE IF NOT EXISTS users (
     user_id              INT AUTO_INCREMENT PRIMARY KEY,
     full_name            VARCHAR(100) NOT NULL,
@@ -36,7 +31,6 @@ CREATE TABLE IF NOT EXISTS doctors (
         REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
 CREATE TABLE IF NOT EXISTS doctor_schedules (
     schedule_id INT AUTO_INCREMENT PRIMARY KEY,
     doctor_id   INT NOT NULL,
@@ -48,7 +42,6 @@ CREATE TABLE IF NOT EXISTS doctor_schedules (
         REFERENCES doctors(doctor_id) ON DELETE CASCADE,
     CONSTRAINT chk_sched_time CHECK (start_time < end_time)
 ) ENGINE=InnoDB;
-
 
 CREATE TABLE IF NOT EXISTS appointments (
     appointment_id   INT AUTO_INCREMENT PRIMARY KEY,
@@ -68,7 +61,6 @@ CREATE TABLE IF NOT EXISTS appointments (
     UNIQUE KEY uq_doctor_slot (doctor_id, appointment_date, appointment_time, active_slot),
     INDEX idx_appt_patient (patient_id)
 ) ENGINE=InnoDB;
-
 
 CREATE TABLE IF NOT EXISTS medical_records (
     record_id      INT AUTO_INCREMENT PRIMARY KEY,
@@ -104,12 +96,10 @@ CREATE TABLE IF NOT EXISTS feedback (
         REFERENCES doctors(doctor_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
 CREATE TABLE IF NOT EXISTS system_settings (
     setting_key   VARCHAR(60)  PRIMARY KEY,
     setting_value VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
-
 
 CREATE TABLE IF NOT EXISTS patient_health_info (
     patient_id  INT         NOT NULL,
@@ -120,7 +110,6 @@ CREATE TABLE IF NOT EXISTS patient_health_info (
         REFERENCES patients(patient_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
 CREATE TABLE IF NOT EXISTS doctor_availability (
     doctor_id INT PRIMARY KEY,
     available BOOLEAN NOT NULL DEFAULT TRUE,
@@ -128,13 +117,11 @@ CREATE TABLE IF NOT EXISTS doctor_availability (
         REFERENCES doctors(doctor_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
 CREATE TABLE IF NOT EXISTS notification_reads (
     user_id   INT NOT NULL,
     notif_key VARCHAR(100) NOT NULL,
     PRIMARY KEY (user_id, notif_key)
 ) ENGINE=InnoDB;
-
 
 CREATE TABLE IF NOT EXISTS audit_log (
     audit_id   BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -149,7 +136,6 @@ CREATE TABLE IF NOT EXISTS audit_log (
     INDEX idx_audit_user (user_id),
     INDEX idx_audit_action (action)
 ) ENGINE=InnoDB;
-
 
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
     token_id   INT AUTO_INCREMENT PRIMARY KEY,

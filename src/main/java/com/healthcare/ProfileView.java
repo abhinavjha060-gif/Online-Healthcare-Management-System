@@ -5,7 +5,6 @@ import com.healthcare.model.UserSession;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -19,7 +18,6 @@ import javafx.stage.Stage;
 import java.io.File;
 
 public class ProfileView extends BaseView {
-
     private final String DARK_BLUE = "#12355B";
     private final String PRIMARY_BLUE = "#2684D9";
     private final String BACKGROUND = "#F4F8FC";
@@ -30,23 +28,17 @@ public class ProfileView extends BaseView {
     private final String GREEN = "#16A085";
     private final String RED = "#D32F2F";
 
-
     @Override
     protected String title() {
-        return "Patient Health Profile - MediCare";
+        return "MediCare - My Profile";
     }
 
+    //builds the patient profile screen
     @Override
     protected Parent build(Stage stage) {
-
-        // ---- real data from the database ----
         final com.healthcare.service.RecordService records = new com.healthcare.service.RecordService();
         final com.healthcare.dao.PatientProfileDAO.Profile profile = loadedProfile;
         final String patientCode = String.format("P%04d", profile.patientId);
-
-        // =========================================================
-        // SIDEBAR
-        // =========================================================
 
         VBox sidebar = new VBox(8);
 
@@ -59,9 +51,6 @@ public class ProfileView extends BaseView {
         sidebar.setStyle(
                 "-fx-background-color: " + DARK_BLUE + ";"
         );
-
-
-        // ---------------- LOGO ----------------
 
         HBox logoBox = new HBox(12);
 
@@ -85,7 +74,6 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         Label logoText = new Label("MediCare");
 
         logoText.setStyle(
@@ -94,21 +82,16 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         logoBox.getChildren().addAll(
                 logoIcon,
                 logoText
         );
-
-
-        // ---------------- MINI PROFILE ----------------
 
         VBox miniProfile = new VBox(3);
 
         miniProfile.setPadding(
                 new Insets(0, 8, 20, 8)
         );
-
 
         Label miniName =
                 new Label(UserSession.getFullName());
@@ -119,7 +102,6 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         Label miniId =
                 new Label("Patient • " + patientCode);
 
@@ -128,14 +110,10 @@ public class ProfileView extends BaseView {
                         "-fx-font-size: 12px;"
         );
 
-
         miniProfile.getChildren().addAll(
                 miniName,
                 miniId
         );
-
-
-        // ---------------- NAVIGATION ----------------
 
         Button dashboardButton =
                 createNavButton(
@@ -144,14 +122,12 @@ public class ProfileView extends BaseView {
                         false
                 );
 
-
         Button bookButton =
                 createNavButton(
                         "＋",
                         "Book Appointment",
                         false
                 );
-
 
         Button appointmentsButton =
                 createNavButton(
@@ -160,7 +136,6 @@ public class ProfileView extends BaseView {
                         false
                 );
 
-
         Button historyButton =
                 createNavButton(
                         "▤",
@@ -168,14 +143,12 @@ public class ProfileView extends BaseView {
                         false
                 );
 
-
         Button profileButton =
                 createNavButton(
                         "●",
                         "My Profile",
                         true
                 );
-
 
         VBox navigation = new VBox(7);
 
@@ -187,16 +160,12 @@ public class ProfileView extends BaseView {
                 profileButton
         );
 
-
         Region sidebarSpacer = new Region();
 
         VBox.setVgrow(
                 sidebarSpacer,
                 Priority.ALWAYS
         );
-
-
-        // ---------------- HEALTH CARD ----------------
 
         VBox healthCard = new VBox(8);
 
@@ -209,16 +178,14 @@ public class ProfileView extends BaseView {
                         "-fx-background-radius: 12;"
         );
 
-
         Label healthTitle =
-                new Label("Your Health Matters 💙");
+                new Label("Profile tip");
 
         healthTitle.setStyle(
                 "-fx-text-fill: white;" +
                         "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;"
         );
-
 
         Label healthText =
                 new Label(
@@ -233,14 +200,10 @@ public class ProfileView extends BaseView {
                         "-fx-font-size: 12px;"
         );
 
-
         healthCard.getChildren().addAll(
                 healthTitle,
                 healthText
         );
-
-
-        // ---------------- LOGOUT ----------------
 
         Button logoutButton =
                 createNavButton(
@@ -249,13 +212,10 @@ public class ProfileView extends BaseView {
                         false
                 );
 
-
         logoutButton.setOnAction(event -> {
-
             UserSession.clear();
             new LoginView().show(stage);
         });
-
 
         sidebar.getChildren().addAll(
                 logoBox,
@@ -265,11 +225,6 @@ public class ProfileView extends BaseView {
                 healthCard,
                 logoutButton
         );
-
-
-        // =========================================================
-        // TOP BAR
-        // =========================================================
 
         BorderPane topBar = new BorderPane();
 
@@ -283,9 +238,7 @@ public class ProfileView extends BaseView {
                         "-fx-border-width: 0 0 1 0;"
         );
 
-
         VBox topTitleBox = new VBox(3);
-
 
         Label topTitle =
                 new Label("My Health Profile");
@@ -295,7 +248,6 @@ public class ProfileView extends BaseView {
                         "-fx-font-size: 22px;" +
                         "-fx-font-weight: bold;"
         );
-
 
         Label topSubtitle =
                 new Label(
@@ -307,12 +259,10 @@ public class ProfileView extends BaseView {
                         "-fx-font-size: 13px;"
         );
 
-
         topTitleBox.getChildren().addAll(
                 topTitle,
                 topSubtitle
         );
-
 
         HBox topRight = new HBox(20);
 
@@ -320,9 +270,7 @@ public class ProfileView extends BaseView {
                 Pos.CENTER_RIGHT
         );
 
-
         javafx.scene.Node notification = NotificationBell.create();
-
 
         Label topPatient =
                 new Label(UserSession.getFullName());
@@ -333,21 +281,14 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         topRight.getChildren().addAll(
                 notification,
                 topPatient
         );
 
-
         topBar.setLeft(topTitleBox);
 
         topBar.setRight(topRight);
-
-
-        // =========================================================
-        // MAIN CONTENT
-        // =========================================================
 
         VBox content = new VBox(20);
 
@@ -358,11 +299,6 @@ public class ProfileView extends BaseView {
         content.setStyle(
                 "-fx-background-color: " + BACKGROUND + ";"
         );
-
-
-        // =========================================================
-        // PROFILE HEADER
-        // =========================================================
 
         HBox profileHeader = new HBox(25);
 
@@ -381,14 +317,11 @@ public class ProfileView extends BaseView {
                         "-fx-border-radius: 16;"
         );
 
-
         StackPane avatar =
                 createDefaultAvatar();
 
-
         Button changePhoto =
-                new Button("📷 Change Photo");
-
+                new Button("Change Photo");
 
         changePhoto.setStyle(
                 "-fx-background-color: " + LIGHT_BLUE + ";" +
@@ -401,9 +334,7 @@ public class ProfileView extends BaseView {
                         "-fx-cursor: hand;"
         );
 
-
         changePhoto.setOnAction(event -> {
-
             FileChooser chooser =
                     new FileChooser();
 
@@ -420,13 +351,10 @@ public class ProfileView extends BaseView {
                     )
             );
 
-
             File file =
                     chooser.showOpenDialog(stage);
 
-
             if (file != null) {
-
                 Image image =
                         new Image(
                                 file.toURI().toString(),
@@ -436,14 +364,11 @@ public class ProfileView extends BaseView {
                                 true
                         );
 
-
                 ImageView imageView =
                         new ImageView(image);
 
-
                 imageView.setFitWidth(124);
                 imageView.setFitHeight(124);
-
 
                 imageView.setClip(
                         new Circle(
@@ -453,7 +378,6 @@ public class ProfileView extends BaseView {
                         )
                 );
 
-
                 avatar.getChildren().clear();
 
                 avatar.getChildren().add(
@@ -462,10 +386,8 @@ public class ProfileView extends BaseView {
             }
         });
 
-
         VBox profileInfo =
                 new VBox(7);
-
 
         Label patientName =
                 new Label(UserSession.getFullName());
@@ -476,14 +398,12 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         HBox patientMeta =
                 new HBox(10);
 
         patientMeta.setAlignment(
                 Pos.CENTER_LEFT
         );
-
 
         Label verified =
                 new Label("Patient");
@@ -497,7 +417,6 @@ public class ProfileView extends BaseView {
                         "-fx-padding: 5 10 5 10;"
         );
 
-
         Label patientId =
                 new Label("Patient ID: " + patientCode);
 
@@ -506,12 +425,10 @@ public class ProfileView extends BaseView {
                         "-fx-font-size: 13px;"
         );
 
-
         patientMeta.getChildren().addAll(
                 verified,
                 patientId
         );
-
 
         Label member =
                 new Label(profile.memberSince == null ? "Member"
@@ -522,7 +439,6 @@ public class ProfileView extends BaseView {
                         "-fx-font-size: 12px;"
         );
 
-
         profileInfo.getChildren().addAll(
                 patientName,
                 patientMeta,
@@ -530,35 +446,25 @@ public class ProfileView extends BaseView {
                 changePhoto
         );
 
-
         profileHeader.getChildren().addAll(
                 avatar,
                 profileInfo
         );
 
-
-        // =========================================================
-        // PROFILE COMPLETION
-        // =========================================================
-
         VBox completionCard =
                 createCard();
 
-
         HBox completionHeader =
                 new HBox();
-
 
         completionHeader.setAlignment(
                 Pos.CENTER_LEFT
         );
 
-
         Label completionTitle =
                 sectionTitle(
                         "Profile Completion"
                 );
-
 
         Region completionSpacer =
                 new Region();
@@ -567,7 +473,6 @@ public class ProfileView extends BaseView {
                 completionSpacer,
                 Priority.ALWAYS
         );
-
 
         Label completionPercent =
                 new Label(completionPercentText(profile));
@@ -578,13 +483,11 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         completionHeader.getChildren().addAll(
                 completionTitle,
                 completionSpacer,
                 completionPercent
         );
-
 
         ProgressBar progress =
                 new ProgressBar(completionOf(profile));
@@ -599,7 +502,6 @@ public class ProfileView extends BaseView {
                 "-fx-accent: " + PRIMARY_BLUE + ";"
         );
 
-
         Label completionText =
                 new Label(
                         "Add remaining health details and documents "
@@ -611,39 +513,28 @@ public class ProfileView extends BaseView {
                         "-fx-font-size: 12px;"
         );
 
-
         completionCard.getChildren().addAll(
                 completionHeader,
                 progress,
                 completionText
         );
 
-
-        // =========================================================
-        // BASIC INFORMATION
-        // =========================================================
-
         VBox basicCard =
                 createCard();
-
 
         basicCard.getChildren().add(
                 sectionTitle("Basic Information")
         );
 
-
         GridPane basicGrid =
                 createGrid();
-
 
         TextField name =
                 createField(profile.fullName);
 
-
         TextField age =
                 createField(ageText(profile.dateOfBirth));
-        age.setEditable(false);          // calculated from the date of birth
-
+        age.setEditable(false);
 
         ComboBox<String> gender =
                 new ComboBox<>();
@@ -658,7 +549,6 @@ public class ProfileView extends BaseView {
 
         styleControl(gender);
 
-
         DatePicker dob =
                 new DatePicker(profile.dateOfBirth);
         dob.valueProperty().addListener((obs, oldValue, newValue) ->
@@ -666,18 +556,14 @@ public class ProfileView extends BaseView {
 
         styleControl(dob);
 
-
         TextField phone =
                 createField(profile.phone);
-
 
         TextField email =
                 createField(profile.email);
 
-
         TextArea address =
                 createArea(profile.address);
-
 
         basicGrid.add(
                 fieldBox("Full Name", name),
@@ -685,13 +571,11 @@ public class ProfileView extends BaseView {
                 0
         );
 
-
         basicGrid.add(
                 fieldBox("Age", age),
                 1,
                 0
         );
-
 
         basicGrid.add(
                 fieldBox("Gender", gender),
@@ -699,13 +583,11 @@ public class ProfileView extends BaseView {
                 0
         );
 
-
         basicGrid.add(
                 fieldBox("Date of Birth", dob),
                 0,
                 1
         );
-
 
         basicGrid.add(
                 fieldBox("Phone Number", phone),
@@ -713,13 +595,11 @@ public class ProfileView extends BaseView {
                 1
         );
 
-
         basicGrid.add(
                 fieldBox("Email Address", email),
                 2,
                 1
         );
-
 
         basicGrid.add(
                 fieldBox("Address", address),
@@ -729,19 +609,12 @@ public class ProfileView extends BaseView {
                 1
         );
 
-
         basicCard.getChildren().add(
                 basicGrid
         );
 
-
-        // =========================================================
-        // EMERGENCY CONTACT + BLOOD GROUP
-        // =========================================================
-
         VBox emergencyCard =
                 createCard();
-
 
         emergencyCard.getChildren().add(
                 sectionTitle(
@@ -749,26 +622,20 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
         GridPane emergencyGrid =
                 createGrid();
-
 
         TextField emergencyName =
                 createField("");
 
-
         TextField relationship =
                 createField("");
-
 
         TextField emergencyPhone =
                 createField(profile.emergencyPhone);
 
-
         ComboBox<String> bloodGroup =
                 new ComboBox<>();
-
 
         bloodGroup.getItems().addAll(
                 "A+",
@@ -781,11 +648,9 @@ public class ProfileView extends BaseView {
                 "O-"
         );
 
-
         bloodGroup.setValue(bloodGroup.getItems().contains(profile.bloodGroup) ? profile.bloodGroup : null);
 
         styleControl(bloodGroup);
-
 
         emergencyGrid.add(
                 fieldBox(
@@ -796,7 +661,6 @@ public class ProfileView extends BaseView {
                 0
         );
 
-
         emergencyGrid.add(
                 fieldBox(
                         "Relationship",
@@ -805,7 +669,6 @@ public class ProfileView extends BaseView {
                 1,
                 0
         );
-
 
         emergencyGrid.add(
                 fieldBox(
@@ -816,7 +679,6 @@ public class ProfileView extends BaseView {
                 0
         );
 
-
         emergencyGrid.add(
                 fieldBox(
                         "Blood Group",
@@ -826,19 +688,12 @@ public class ProfileView extends BaseView {
                 1
         );
 
-
         emergencyCard.getChildren().add(
                 emergencyGrid
         );
 
-
-        // =========================================================
-        // MEDICAL HISTORY
-        // =========================================================
-
         VBox medicalHistory =
                 createCard();
-
 
         medicalHistory.getChildren().add(
                 sectionTitle(
@@ -846,18 +701,15 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
         Label medicalHint =
                 sectionSubtitle(
                         "Your medical details are written by your doctor. "
                                 + "You can read them here but cannot change them."
                 );
 
-
         medicalHistory.getChildren().add(
                 medicalHint
         );
-
 
         FlowPane conditions =
                 new FlowPane();
@@ -865,30 +717,23 @@ public class ProfileView extends BaseView {
         conditions.setHgap(15);
         conditions.setVgap(12);
 
-
         CheckBox diabetes =
                 new CheckBox("Diabetes");
-
 
         CheckBox bp =
                 new CheckBox("High Blood Pressure");
 
-
         CheckBox heart =
                 new CheckBox("Heart Disease");
-
 
         CheckBox thyroid =
                 new CheckBox("Thyroid");
 
-
         CheckBox asthma =
                 new CheckBox("Asthma");
 
-
         CheckBox otherCondition =
                 new CheckBox("Other");
-
 
         conditions.getChildren().addAll(
                 diabetes,
@@ -899,7 +744,6 @@ public class ProfileView extends BaseView {
                 otherCondition
         );
 
-
         for (CheckBox box : new CheckBox[]{
                 diabetes,
                 bp,
@@ -908,31 +752,26 @@ public class ProfileView extends BaseView {
                 asthma,
                 otherCondition
         }) {
-
             box.setStyle(
                     "-fx-text-fill: " + TEXT_DARK + ";" +
                             "-fx-font-size: 13px;"
             );
         }
 
-
         TextArea previousDiseases =
                 createArea(
                         "Previous diseases / important medical history..."
                 );
-
 
         TextArea surgeries =
                 createArea(
                         "Previous surgeries or operations..."
                 );
 
-
         TextArea familyHistory =
                 createArea(
                         "Family medical history..."
                 );
-
 
         medicalHistory.getChildren().addAll(
                 conditions,
@@ -950,14 +789,8 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
-        // =========================================================
-        // ALLERGIES
-        // =========================================================
-
         VBox allergyCard =
                 createCard();
-
 
         allergyCard.getChildren().add(
                 sectionTitle(
@@ -965,24 +798,20 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
         TextArea medicineAllergy =
                 createArea(
                         "Example: Penicillin, Aspirin..."
                 );
-
 
         TextArea foodAllergy =
                 createArea(
                         "Example: Peanuts, shellfish..."
                 );
 
-
         TextArea otherAllergy =
                 createArea(
                         "Other allergies..."
                 );
-
 
         allergyCard.getChildren().addAll(
                 fieldBox(
@@ -999,14 +828,8 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
-        // =========================================================
-        // CURRENT MEDICATIONS
-        // =========================================================
-
         VBox medicationCard =
                 createCard();
-
 
         medicationCard.getChildren().add(
                 sectionTitle(
@@ -1014,13 +837,11 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
         TextArea medications =
                 createArea(
                         "Medicine Name | Dose | Frequency | Since When\n"
                                 + "Example: Paracetamol | 500 mg | Twice daily | 3 days"
                 );
-
 
         medicationCard.getChildren().add(
                 fieldBox(
@@ -1029,14 +850,8 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
-        // =========================================================
-        // VACCINATION
-        // =========================================================
-
         VBox vaccinationCard =
                 createCard();
-
 
         vaccinationCard.getChildren().add(
                 sectionTitle(
@@ -1044,13 +859,11 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
         TextArea vaccination =
                 createArea(
                         "Vaccine | Date | Dose\n"
                                 + "Example: COVID-19 | 12/04/2026 | Dose 2"
                 );
-
 
         vaccinationCard.getChildren().add(
                 fieldBox(
@@ -1059,14 +872,8 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
-        // =========================================================
-        // RECENT TESTS
-        // =========================================================
-
         VBox testsCard =
                 createCard();
-
 
         testsCard.getChildren().add(
                 sectionTitle(
@@ -1074,13 +881,11 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
         TextArea tests =
                 createArea(
                         "Test | Date | Result\n"
                                 + "Example: Blood Test | 20/09/2026 | Normal"
                 );
-
 
         testsCard.getChildren().add(
                 fieldBox(
@@ -1089,14 +894,8 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
-        // =========================================================
-        // DOCTOR VISITS
-        // =========================================================
-
         VBox consultationCard =
                 createCard();
-
 
         consultationCard.getChildren().add(
                 sectionTitle(
@@ -1104,55 +903,43 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
         TableView<Consultation> consultationTable =
                 new TableView<>();
-
 
         TableColumn<Consultation, String> dateCol =
                 new TableColumn<>("Date");
 
-
         TableColumn<Consultation, String> doctorCol =
                 new TableColumn<>("Doctor");
-
 
         TableColumn<Consultation, String> reasonCol =
                 new TableColumn<>("Reason");
 
-
         TableColumn<Consultation, String> diagnosisCol =
                 new TableColumn<>("Diagnosis");
 
-
         TableColumn<Consultation, String> prescriptionCol =
                 new TableColumn<>("Prescription");
-
 
         dateCol.setCellValueFactory(
                 data -> data.getValue().dateProperty()
         );
 
-
         doctorCol.setCellValueFactory(
                 data -> data.getValue().doctorProperty()
         );
-
 
         reasonCol.setCellValueFactory(
                 data -> data.getValue().reasonProperty()
         );
 
-
         diagnosisCol.setCellValueFactory(
                 data -> data.getValue().diagnosisProperty()
         );
 
-
         prescriptionCol.setCellValueFactory(
                 data -> data.getValue().prescriptionProperty()
         );
-
 
         consultationTable.getColumns().addAll(
                 dateCol,
@@ -1162,9 +949,7 @@ public class ProfileView extends BaseView {
                 prescriptionCol
         );
 
-
         consultationTable.setPrefHeight(180);
-
 
         for (String[] row : loadedConsultations) {
             consultationTable.getItems().add(
@@ -1176,14 +961,8 @@ public class ProfileView extends BaseView {
                 consultationTable
         );
 
-
-        // =========================================================
-        // DIAGNOSIS NOTES
-        // =========================================================
-
         VBox diagnosisCard =
                 createCard();
-
 
         diagnosisCard.getChildren().add(
                 sectionTitle(
@@ -1191,12 +970,10 @@ public class ProfileView extends BaseView {
                 )
         );
 
-
         TextArea diagnosisNotes =
                 createArea(
                         "Doctor diagnosis notes and consultation observations..."
                 );
-
 
         diagnosisCard.getChildren().add(
                 fieldBox(
@@ -1204,11 +981,6 @@ public class ProfileView extends BaseView {
                         diagnosisNotes
                 )
         );
-
-
-        // =========================================================
-        // CHANGE PASSWORD
-        // =========================================================
 
         VBox passwordCard =
                 createCard();
@@ -1242,7 +1014,6 @@ public class ProfileView extends BaseView {
         );
 
         passwordButton.setOnAction(event -> {
-
             String oldPw = currentPassword.getText();
             String newPw = newPassword.getText();
 
@@ -1290,32 +1061,20 @@ public class ProfileView extends BaseView {
                 new HBox(15, passwordButton, passwordMessage)
         );
 
-        // =========================================================
-        // SAVE MESSAGE
-        // =========================================================
-
         Label message =
                 new Label();
-
 
         message.setStyle(
                 "-fx-font-size: 13px;" +
                         "-fx-font-weight: bold;"
         );
 
-
-        // =========================================================
-        // SAVE BUTTON
-        // =========================================================
-
         Button saveButton =
                 new Button("✓ Save Health Profile");
-
 
         saveButton.setPrefHeight(46);
 
         saveButton.setPrefWidth(200);
-
 
         saveButton.setStyle(
                 "-fx-background-color: " + PRIMARY_BLUE + ";" +
@@ -1326,8 +1085,6 @@ public class ProfileView extends BaseView {
                         "-fx-cursor: hand;"
         );
 
-
-        // ---- fill the health notes from the database ----
         {
             java.util.Map<String, String> saved = loadedHealth;
 
@@ -1365,10 +1122,8 @@ public class ProfileView extends BaseView {
                     com.healthcare.dao.PatientHealthDAO.EMERGENCY_NAME, ""));
             relationship.setText(saved.getOrDefault(
                     com.healthcare.dao.PatientHealthDAO.EMERGENCY_RELATIONSHIP, ""));
-
         }
 
-        // ---- medical information: patients can only READ it, doctors change it ----
         for (CheckBox box : new CheckBox[]{diabetes, bp, heart, thyroid, asthma, otherCondition}) {
             box.setDisable(true);
         }
@@ -1382,23 +1137,18 @@ public class ProfileView extends BaseView {
         }
 
         saveButton.setOnAction(event -> {
-
             String patientNameValue =
                     name.getText().trim();
-
 
             String emailValue =
                     email.getText().trim();
 
-
             String phoneValue =
                     phone.getText().trim();
-
 
             if (patientNameValue.isEmpty()
                     || emailValue.isEmpty()
                     || phoneValue.isEmpty()) {
-
                 message.setText(
                         "Please fill all required fields."
                 );
@@ -1406,9 +1156,7 @@ public class ProfileView extends BaseView {
                 message.setTextFill(
                         Color.web(RED)
                 );
-
             } else if (!emailValue.contains("@")) {
-
                 message.setText(
                         "Please enter a valid email address."
                 );
@@ -1416,17 +1164,13 @@ public class ProfileView extends BaseView {
                 message.setTextFill(
                         Color.web(RED)
                 );
-
             } else {
-
                 java.time.LocalDate dobValue = dob.getValue();
                 String genderValue = gender.getValue();
                 String bloodValue = bloodGroup.getValue();
                 String addressValue = address.getText();
                 String emergencyPhoneValue = emergencyPhone.getText();
 
-                // the patient may only change the emergency contact here;
-                // medical notes (conditions, allergies ...) belong to the doctors
                 java.util.Map<String, String> notes = new java.util.LinkedHashMap<>();
                 notes.put(com.healthcare.dao.PatientHealthDAO.EMERGENCY_NAME, emergencyName.getText().trim());
                 notes.put(com.healthcare.dao.PatientHealthDAO.EMERGENCY_RELATIONSHIP, relationship.getText().trim());
@@ -1447,7 +1191,7 @@ public class ProfileView extends BaseView {
                         message.setTextFill(Color.web(RED));
                         return;
                     }
-                    // keep the name shown on every screen up to date
+
                     if (actor != null) {
                         com.healthcare.model.User fresh = com.healthcare.model.UserFactory.fromRow(
                                 actor.getUserId(), patientNameValue, emailValue, actor.getRole());
@@ -1462,7 +1206,6 @@ public class ProfileView extends BaseView {
             }
         });
 
-
         HBox bottomActions =
                 new HBox(15);
 
@@ -1470,16 +1213,10 @@ public class ProfileView extends BaseView {
                 Pos.CENTER_RIGHT
         );
 
-
         bottomActions.getChildren().addAll(
                 message,
                 saveButton
         );
-
-
-        // =========================================================
-        // ADD EVERYTHING
-        // =========================================================
 
         content.getChildren().addAll(
 
@@ -1495,7 +1232,6 @@ public class ProfileView extends BaseView {
 
                 allergyCard,
 
-
                 medicationCard,
 
                 vaccinationCard,
@@ -1507,21 +1243,11 @@ public class ProfileView extends BaseView {
                 diagnosisCard,
                 passwordCard,
 
-
-
-
-
                 bottomActions
         );
 
-
-        // =========================================================
-        // SCROLL PANE
-        // =========================================================
-
         ScrollPane scrollPane =
                 new ScrollPane(content);
-
 
         scrollPane.setFitToWidth(true);
 
@@ -1533,56 +1259,38 @@ public class ProfileView extends BaseView {
                 ScrollPane.ScrollBarPolicy.AS_NEEDED
         );
 
-
         scrollPane.setStyle(
                 "-fx-background-color: " + BACKGROUND + ";" +
                         "-fx-border-color: transparent;"
         );
 
-
-        // =========================================================
-        // NAVIGATION
-        // =========================================================
-
         dashboardButton.setOnAction(event -> {
-
             PatientDashboard dashboard =
                     new PatientDashboard();
 
             dashboard.show(stage);
         });
 
-
         bookButton.setOnAction(event -> {
-
             BookAppointmentView view =
                     new BookAppointmentView();
 
             view.show(stage);
         });
 
-
         appointmentsButton.setOnAction(event -> {
-
             MyAppointmentsView view =
                     new MyAppointmentsView();
 
             view.show(stage);
         });
 
-
         historyButton.setOnAction(event -> {
-
             MedicalHistoryView view =
                     new MedicalHistoryView();
 
             view.show(stage);
         });
-
-
-        // =========================================================
-        // ROOT
-        // =========================================================
 
         BorderPane root =
                 new BorderPane();
@@ -1593,28 +1301,14 @@ public class ProfileView extends BaseView {
 
         root.setCenter(scrollPane);
 
-
-        // =========================================================
-        // SCENE
-        // =========================================================
-
         return root;
     }
-
-
-    // =============================================================
-    // CREATE DEFAULT AVATAR
-    // =============================================================
-
-    // =============================================================
-    // DATA HELPERS
-    // =============================================================
 
     private com.healthcare.dao.PatientProfileDAO.Profile loadedProfile;
     private java.util.List<String[]> loadedConsultations = new java.util.ArrayList<>();
     private java.util.Map<String, String> loadedHealth = new java.util.HashMap<>();
 
-    /** Profile, consultations and emergency contact are read in the background first. */
+    //loads the profile before the screen is built
     @Override
     protected AsyncRunner.Job loader() {
         return () -> {
@@ -1623,7 +1317,7 @@ public class ProfileView extends BaseView {
             int id = UserSession.getUserId();
 
             com.healthcare.dao.PatientProfileDAO.Profile p = records.profile(me, id);
-            // fall back to an empty profile so the screen can still open
+
             loadedProfile = p != null ? p : new com.healthcare.dao.PatientProfileDAO.Profile(
                     id, UserSession.getFullName(), me == null ? "" : me.getEmail(),
                     "", null, null, null, "", "", null);
@@ -1632,6 +1326,7 @@ public class ProfileView extends BaseView {
         };
     }
 
+    //returns the age text for a date of birth
     private String ageText(java.time.LocalDate dateOfBirth) {
         if (dateOfBirth == null) {
             return "";
@@ -1639,7 +1334,7 @@ public class ProfileView extends BaseView {
         return String.valueOf(java.time.Period.between(dateOfBirth, java.time.LocalDate.now()).getYears());
     }
 
-    /** Share of the 8 profile fields that are filled in (0.0 - 1.0). */
+    //returns how much of the profile is filled in (0 to 1)
     private double completionOf(com.healthcare.dao.PatientProfileDAO.Profile p) {
         int filled = 0;
         if (!p.fullName.isEmpty())        filled++;
@@ -1653,22 +1348,21 @@ public class ProfileView extends BaseView {
         return filled / 8.0;
     }
 
+    //returns the profile completion as a percent text
     private String completionPercentText(com.healthcare.dao.PatientProfileDAO.Profile p) {
         return Math.round(completionOf(p) * 100) + "%";
     }
 
+    //creates the default avatar circle
     private StackPane createDefaultAvatar() {
-
         Circle circle =
                 new Circle(
                         62,
                         Color.web("#DCEEFF")
                 );
 
-
         Label initials =
                 new Label(UserSession.getInitials());
-
 
         initials.setStyle(
                 "-fx-text-fill: " + PRIMARY_BLUE + ";" +
@@ -1676,49 +1370,37 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         StackPane avatar =
                 new StackPane(
                         circle,
                         initials
                 );
 
-
         return avatar;
     }
 
-
-    // =============================================================
-    // NAV BUTTON
-    // =============================================================
-
+    //creates a sidebar navigation button
     private Button createNavButton(
             String icon,
             String text,
             boolean active
     ) {
-
         Button button =
                 new Button(
                         icon + "   " + text
                 );
 
-
         button.setMaxWidth(
                 Double.MAX_VALUE
         );
-
 
         button.setAlignment(
                 Pos.CENTER_LEFT
         );
 
-
         button.setPrefHeight(44);
 
-
         if (active) {
-
             button.setStyle(
                     "-fx-background-color: #2A5D88;" +
                             "-fx-text-fill: white;" +
@@ -1728,9 +1410,7 @@ public class ProfileView extends BaseView {
                             "-fx-padding: 0 14;" +
                             "-fx-cursor: hand;"
             );
-
         } else {
-
             button.setStyle(
                     "-fx-background-color: transparent;" +
                             "-fx-text-fill: #C8D9E8;" +
@@ -1741,25 +1421,17 @@ public class ProfileView extends BaseView {
             );
         }
 
-
         return button;
     }
 
-
-    // =============================================================
-    // CARD
-    // =============================================================
-
+    //creates an empty white card
     private VBox createCard() {
-
         VBox card =
                 new VBox(15);
-
 
         card.setPadding(
                 new Insets(22)
         );
-
 
         card.setStyle(
                 "-fx-background-color: white;" +
@@ -1768,22 +1440,15 @@ public class ProfileView extends BaseView {
                         "-fx-border-radius: 14;"
         );
 
-
         return card;
     }
 
-
-    // =============================================================
-    // SECTION TITLE
-    // =============================================================
-
+    //creates a section title label
     private Label sectionTitle(
             String text
     ) {
-
         Label label =
                 new Label(text);
-
 
         label.setStyle(
                 "-fx-text-fill: " + TEXT_DARK + ";" +
@@ -1791,77 +1456,52 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         return label;
     }
 
-
-    // =============================================================
-    // SECTION SUBTITLE
-    // =============================================================
-
+    //creates a section subtitle label
     private Label sectionSubtitle(
             String text
     ) {
-
         Label label =
                 new Label(text);
-
 
         label.setStyle(
                 "-fx-text-fill: " + TEXT_GRAY + ";" +
                         "-fx-font-size: 12px;"
         );
 
-
         return label;
     }
 
-
-    // =============================================================
-    // GRID
-    // =============================================================
-
+    //creates the grid used for the form fields
     private GridPane createGrid() {
-
         GridPane grid =
                 new GridPane();
-
 
         grid.setHgap(18);
 
         grid.setVgap(18);
 
-
         for (int i = 0; i < 3; i++) {
-
             ColumnConstraints column =
                     new ColumnConstraints();
 
-
             column.setPercentWidth(33.33);
-
 
             grid.getColumnConstraints()
                     .add(column);
         }
 
-
         return grid;
     }
 
-
-    // =============================================================
-    // TEXT FIELD
-    // =============================================================
-
+    //creates a styled text field
     private TextField createField(
             String text
     ) {
-
         TextField field =
                 new TextField(text);
-
 
         field.setPrefHeight(42);
 
@@ -1869,25 +1509,17 @@ public class ProfileView extends BaseView {
                 Double.MAX_VALUE
         );
 
-
         styleControl(field);
-
 
         return field;
     }
 
-
-    // =============================================================
-    // TEXT AREA
-    // =============================================================
-
+    //creates a styled text area
     private TextArea createArea(
             String text
     ) {
-
         TextArea area =
                 new TextArea(text);
-
 
         area.setWrapText(true);
 
@@ -1896,7 +1528,6 @@ public class ProfileView extends BaseView {
         area.setMaxWidth(
                 Double.MAX_VALUE
         );
-
 
         area.setStyle(
                 "-fx-background-color: white;" +
@@ -1907,54 +1538,13 @@ public class ProfileView extends BaseView {
                         "-fx-padding: 10;"
         );
 
-
         return area;
     }
 
-
-    // =============================================================
-    // COMBO BOX
-    // =============================================================
-
-    private ComboBox<String> createCombo(
-            String... values
-    ) {
-
-        ComboBox<String> combo =
-                new ComboBox<>();
-
-
-        combo.getItems().addAll(values);
-
-
-        combo.setValue(
-                values[0]
-        );
-
-
-        combo.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-
-        combo.setPrefHeight(42);
-
-
-        styleControl(combo);
-
-
-        return combo;
-    }
-
-
-    // =============================================================
-    // CONTROL STYLE
-    // =============================================================
-
+    //applies the common style to a control
     private void styleControl(
             Control control
     ) {
-
         control.setStyle(
                 "-fx-background-color: white;" +
                         "-fx-border-color: " + BORDER + ";" +
@@ -1965,23 +1555,16 @@ public class ProfileView extends BaseView {
         );
     }
 
-
-    // =============================================================
-    // FIELD BOX
-    // =============================================================
-
+    //creates a label and its control in one box
     private VBox fieldBox(
             String labelText,
             Node control
     ) {
-
         VBox box =
                 new VBox(7);
 
-
         Label label =
                 new Label(labelText);
-
 
         label.setStyle(
                 "-fx-text-fill: " + TEXT_DARK + ";" +
@@ -1989,29 +1572,20 @@ public class ProfileView extends BaseView {
                         "-fx-font-weight: bold;"
         );
 
-
         box.getChildren().addAll(
                 label,
                 control
         );
 
-
         return box;
     }
 
-
-    // =============================================================
-    // CONSULTATION MODEL
-    // =============================================================
-
     public static class Consultation {
-
         private final javafx.beans.property.SimpleStringProperty date;
         private final javafx.beans.property.SimpleStringProperty doctor;
         private final javafx.beans.property.SimpleStringProperty reason;
         private final javafx.beans.property.SimpleStringProperty diagnosis;
         private final javafx.beans.property.SimpleStringProperty prescription;
-
 
         public Consultation(
                 String date,
@@ -2020,7 +1594,6 @@ public class ProfileView extends BaseView {
                 String diagnosis,
                 String prescription
         ) {
-
             this.date =
                     new javafx.beans.property.SimpleStringProperty(date);
 
@@ -2037,26 +1610,21 @@ public class ProfileView extends BaseView {
                     new javafx.beans.property.SimpleStringProperty(prescription);
         }
 
-
         public javafx.beans.property.StringProperty dateProperty() {
             return date;
         }
-
 
         public javafx.beans.property.StringProperty doctorProperty() {
             return doctor;
         }
 
-
         public javafx.beans.property.StringProperty reasonProperty() {
             return reason;
         }
 
-
         public javafx.beans.property.StringProperty diagnosisProperty() {
             return diagnosis;
         }
-
 
         public javafx.beans.property.StringProperty prescriptionProperty() {
             return prescription;

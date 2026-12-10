@@ -14,12 +14,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/**
- * Shown right after the first login of an account that was created by an administrator: the
- * temporary password must be replaced before anything else can be used.
- */
 public class ForcedPasswordChangeView extends BaseView {
-
     private final User user;
     private final AuthService auth = new AuthService();
 
@@ -32,9 +27,9 @@ public class ForcedPasswordChangeView extends BaseView {
         return "MediCare - Choose a new password";
     }
 
+    //builds the screen where a user sets a new password after the first login
     @Override
     protected Parent build(Stage stage) {
-
         Label heading = new Label("Choose a new password");
         heading.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0F2A47;");
 

@@ -1,6 +1,8 @@
 package com.healthcare;
 
 import com.healthcare.dao.NotificationDAO;
+import com.healthcare.dao.SettingsDAO;
+import com.healthcare.service.SettingsService;
 import com.healthcare.service.NotificationService;
 import com.healthcare.model.UserSession;
 import javafx.concurrent.ScheduledService;
@@ -18,18 +20,9 @@ import javafx.scene.text.FontWeight;
 import java.util.ArrayList;
 import java.util.List;
 
-
-/**
- * The bell with the unread badge. The badge is refreshed by a JavaFX {@link ScheduledService}:
- * every 30 seconds it counts the unread notifications on a background thread and the badge is
- * set in {@code setOnSucceeded} on the FX thread. The service is cancelled when the user logs out
- * (UserSession logout listener) so no polling continues after the session ended.
- */
 public final class NotificationBell {
-
     private static final NotificationService SERVICE = new NotificationService();
 
-    /** Only touched on the FX thread (create() and the logout listener both run there). */
     private static ScheduledService<Integer> poller;
 
     static {
@@ -43,9 +36,8 @@ public final class NotificationBell {
 
     private NotificationBell() { }
 
+    //creates the bell with the unread badge and starts the polling
     public static Node create() {
-
-        // vector bell: an emoji looks like a blurry picture on Windows
         javafx.scene.shape.SVGPath bellIcon = new javafx.scene.shape.SVGPath();
         bellIcon.setContent("M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4"
                 + "c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z");
@@ -76,18 +68,19 @@ public final class NotificationBell {
             badge.setVisible(unread > 0);
         };
 
-        // one polling service per screen: replace the previous one (its screen is gone)
         if (poller != null) {
             poller.cancel();
         }
         ScheduledService<Integer> service = new ScheduledService<>() {
+            //counts the unread notifications in the background
             @Override
             protected Task<Integer> createTask() {
-                int patientId = UserSession.getUserId();      // read on the FX thread
+                int patientId = UserSession.getUserId();
+                boolean alertsOn = SettingsService.isEnabled(SettingsDAO.APPOINTMENT_ALERTS);
                 return new Task<>() {
                     @Override
                     protected Integer call() throws Exception {
-                        return patientId < 0 ? 0 : SERVICE.unreadCount(patientId);
+                        return (patientId < 0 || !alertsOn) ? 0 : SERVICE.unreadCount(patientId);
                     }
                 };
             }
@@ -97,7 +90,7 @@ public final class NotificationBell {
         service.setMaximumFailureCount(5);
         service.setOnSucceeded(e -> {
             Integer value = service.getValue();
-            setBadge.accept(value == null ? 0 : value);       // runs on the FX thread
+            setBadge.accept(value == null ? 0 : value);
         });
         service.setOnFailed(e -> System.err.println("[Bell] " + service.getException()));
         poller = service;
@@ -108,10 +101,8 @@ public final class NotificationBell {
         return holder;
     }
 
-    // ------------------------------------------------------------------
-
+    //shows the notification list dialog
     private static void showList(Runnable refreshBadge) {
-
         int patientId = UserSession.getUserId();
 
         Dialog<Void> dialog = new Dialog<>();
@@ -133,7 +124,17 @@ public final class NotificationBell {
 
         List<NotificationDAO.Item> items = new ArrayList<>();
 
+        if (!SettingsService.isEnabled(SettingsDAO.APPOINTMENT_ALERTS)) {
+            Label off = new Label("Appointment notifications are switched off by the administrator.");
+            off.setTextFill(Color.web("#64748B"));
+            list.getChildren().add(off);
+            markAll.setDisable(true);
+            dialog.showAndWait();
+            return;
+        }
+
         Runnable render = new Runnable() {
+            //loads the notifications and draws them
             @Override
             public void run() {
                 Runnable self = this;
@@ -152,7 +153,6 @@ public final class NotificationBell {
                     boolean anyUnread = false;
 
                     for (NotificationDAO.Item item : items) {
-
                         Label text = new Label((item.read ? "" : "●  ") + item.message);
                         text.setWrapText(true);
                         text.setMaxWidth(Double.MAX_VALUE);
@@ -172,7 +172,7 @@ public final class NotificationBell {
                             row.setOnMouseClicked(e -> AsyncRunner.runJob(
                                     () -> SERVICE.markRead(patientId, List.of(item.key)),
                                     () -> {
-                                        self.run();            // draw again
+                                        self.run();
                                         refreshBadge.run();
                                     },
                                     error -> error.printStackTrace()));
@@ -180,7 +180,6 @@ public final class NotificationBell {
                         list.getChildren().add(row);
                     }
                     markAll.setDisable(!anyUnread);
-
                 }, error -> {
                     list.getChildren().setAll(new Label("Could not load notifications: " + error.getMessage()));
                     markAll.setDisable(true);

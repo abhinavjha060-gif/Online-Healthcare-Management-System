@@ -6,19 +6,14 @@ import com.healthcare.exception.DataAccessException;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-/**
- * Parent of every DAO. It owns the one place where a connection is opened, so the
- * "database is not reachable" check is written once instead of in every method.
- */
 public abstract class BaseDAO {
-
-    /** A piece of JDBC work that may throw SQLException. */
     @FunctionalInterface
     protected interface SqlWork<T> {
+        //runs the database work on the given connection
         T run(Connection con) throws SQLException;
     }
 
-    /** @throws DataAccessException when the connection cannot be opened (message = reason) */
+    //opens a connection or throws with the reason
     protected Connection open() throws DataAccessException {
         Connection con = DatabaseConnection.getConnection();
         if (con == null) {
@@ -28,7 +23,7 @@ public abstract class BaseDAO {
         return con;
     }
 
-    /** Runs the work on a fresh connection (auto-commit) and wraps any SQLException. */
+    //runs the work on a new connection
     protected <T> T execute(SqlWork<T> work) throws DataAccessException {
         try (Connection con = open()) {
             return work.run(con);
@@ -37,7 +32,7 @@ public abstract class BaseDAO {
         }
     }
 
-    /** Runs the work in ONE transaction: commit when it returns, rollback when it throws. */
+    //runs the work in one transaction, rolls back on failure
     protected <T> T inTransaction(SqlWork<T> work) throws DataAccessException {
         try (Connection con = open()) {
             con.setAutoCommit(false);
@@ -51,15 +46,6 @@ public abstract class BaseDAO {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Database error: " + e.getMessage(), e);
-        }
-    }
-
-    /** Rolls back and ignores a failure of the rollback itself (used inside catch blocks). */
-    protected static void rollbackQuietly(Connection con) {
-        try {
-            con.rollback();
-        } catch (SQLException ignored) {
-            // nothing more we can do
         }
     }
 }

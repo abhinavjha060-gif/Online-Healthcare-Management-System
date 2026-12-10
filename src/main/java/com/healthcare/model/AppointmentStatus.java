@@ -1,6 +1,5 @@
 package com.healthcare.model;
 
-/** The four states of an appointment (the same words as the `status` ENUM in the database). */
 public enum AppointmentStatus {
     PENDING("Pending"),
     CONFIRMED("Confirmed"),
@@ -13,12 +12,12 @@ public enum AppointmentStatus {
         this.label = label;
     }
 
-    /** Text stored in the database and shown on screen. */
+    //returns the text shown for the status
     public String label() {
         return label;
     }
 
-    /** @return the status for a database value, or null when unknown */
+    //finds the status for a text
     public static AppointmentStatus fromLabel(String text) {
         for (AppointmentStatus s : values()) {
             if (s.label.equalsIgnoreCase(text)) {

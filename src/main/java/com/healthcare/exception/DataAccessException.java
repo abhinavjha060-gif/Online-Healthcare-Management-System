@@ -2,10 +2,7 @@ package com.healthcare.exception;
 
 import java.sql.SQLException;
 
-/** The database could not be reached or a statement failed. Wraps the original {@link SQLException}. */
 public class DataAccessException extends HealthcareException {
-
-    /** Error code of the wrapped SQLException, or 0 when there is none (e.g. connection is null). */
     private final int sqlErrorCode;
 
     public DataAccessException(String message) {
@@ -22,13 +19,7 @@ public class DataAccessException extends HealthcareException {
         return sqlErrorCode;
     }
 
-    /** MySQL error 1062: a UNIQUE / PRIMARY KEY value already exists. */
     public boolean isDuplicateKey() {
         return sqlErrorCode == 1062;
-    }
-
-    /** MySQL error 1045: wrong user name or password for the server. */
-    public boolean isAccessDenied() {
-        return sqlErrorCode == 1045;
     }
 }

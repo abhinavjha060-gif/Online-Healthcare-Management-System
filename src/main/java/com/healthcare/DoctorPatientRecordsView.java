@@ -3,7 +3,6 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -22,13 +21,11 @@ public class DoctorPatientRecordsView extends BaseView {
 
     @Override
     protected String title() {
-        return "Patient Records - Online Healthcare";
+        return "MediCare - Patient Records";
     }
+    //builds the doctor's patient records screen
     @Override
     protected Parent build(Stage stage) {
-        // =========================
-        // TITLE
-        // =========================
         Label title = new Label("Patient Records");
         title.setFont(
                 Font.font("Arial", FontWeight.BOLD, 26)
@@ -42,9 +39,7 @@ public class DoctorPatientRecordsView extends BaseView {
         subtitle.setTextFill(
                 Color.web("#607D8B")
         );
-        // =========================
-        // TABLE
-        // =========================
+
         TableView<PatientRecord> table =
                 new TableView<>();
         TableColumn<PatientRecord, String> nameColumn =
@@ -73,17 +68,13 @@ public class DoctorPatientRecordsView extends BaseView {
                 ageColumn,
                 diagnosisColumn
         );
-        // =========================
-        // LOAD PATIENTS FROM DATABASE
-        // =========================
+
         for (com.healthcare.dao.MedicalRecordDAO.PatientSummary p : loadedPatients) {
             table.getItems().add(
                     new PatientRecord(p.name, String.format("P%04d", p.patientId), p.age, p.lastDiagnosis));
         }
         table.setPrefHeight(350);
-        // =========================
-        // RECORD DETAILS
-        // =========================
+
         Label detailsLabel =
                 new Label("Patient Details");
         detailsLabel.setFont(
@@ -96,9 +87,7 @@ public class DoctorPatientRecordsView extends BaseView {
         );
         detailsArea.setPrefRowCount(5);
         detailsArea.setWrapText(true);
-        // =========================
-        // VIEW BUTTON
-        // =========================
+
         Button viewButton =
                 new Button("View Patient Details");
         viewButton.setPrefHeight(40);
@@ -120,9 +109,7 @@ public class DoctorPatientRecordsView extends BaseView {
                 loadDetails(selected, detailsArea, viewButton);
             }
         });
-        // =========================
-        // ADD / UPDATE RECORD
-        // =========================
+
         Button editButton =
                 new Button("Add / Update Record");
         editButton.setPrefHeight(40);
@@ -135,9 +122,7 @@ public class DoctorPatientRecordsView extends BaseView {
             }
             editRecordDialog(selected, () -> loadDetails(selected, detailsArea, editButton), editButton);
         });
-        // =========================
-        // EDIT HEALTH PROFILE (conditions, allergies ... - only doctors may change these)
-        // =========================
+
         Button healthButton =
                 new Button("Edit Health Profile");
         healthButton.setPrefHeight(40);
@@ -150,9 +135,7 @@ public class DoctorPatientRecordsView extends BaseView {
             }
             editHealthProfileDialog(selected, () -> loadDetails(selected, detailsArea, healthButton), healthButton);
         });
-        // =========================
-        // BACK BUTTON
-        // =========================
+
         Button backButton =
                 new Button("← Back to Dashboard");
         backButton.setOnAction(event -> {
@@ -160,9 +143,7 @@ public class DoctorPatientRecordsView extends BaseView {
                     new DoctorDashboard();
             dashboard.show(stage);
         });
-        // =========================
-        // BUTTON AREA
-        // =========================
+
         HBox buttons =
                 new HBox(15);
         buttons.setAlignment(
@@ -174,9 +155,7 @@ public class DoctorPatientRecordsView extends BaseView {
                 healthButton,
                 backButton
         );
-        // =========================
-        // CARD
-        // =========================
+
         VBox card =
                 new VBox(20);
         card.setPadding(
@@ -196,9 +175,7 @@ public class DoctorPatientRecordsView extends BaseView {
                 detailsArea,
                 buttons
         );
-        // =========================
-        // ROOT
-        // =========================
+
         StackPane root =
                 new StackPane();
         root.setPadding(
@@ -208,16 +185,11 @@ public class DoctorPatientRecordsView extends BaseView {
                 "-fx-background-color: #F7FAFC;"
         );
         root.getChildren().add(card);
-        // =========================
-        // SCENE
-        // =========================
+
         return root;
     }
-    /**
-     * Dialog where the doctor writes a new record or updates one of his own.
-     *
-     * @return true if something was saved
-     */
+
+    //opens the edit dialog for the selected patient's record
     private void editRecordDialog(PatientRecord patient, Runnable onSaved, Button trigger) {
         com.healthcare.model.User doctor = com.healthcare.model.UserSession.getCurrentUser();
         int patientId = Integer.parseInt(patient.getId().substring(1));
@@ -229,6 +201,7 @@ public class DoctorPatientRecordsView extends BaseView {
                 trigger);
     }
 
+    //shows the dialog to add or change a medical record
     private void showRecordDialog(PatientRecord patient, int patientId, com.healthcare.model.User doctor,
                                   java.util.List<com.healthcare.dao.MedicalRecordDAO.EditableRecord> existing,
                                   Runnable onSaved, Button trigger) {
@@ -294,9 +267,7 @@ public class DoctorPatientRecordsView extends BaseView {
         }, error -> new Alert(Alert.AlertType.ERROR, "Could not save: " + error.getMessage()).show(), trigger);
     }
 
-    /** Dialog where the doctor edits the patient's health profile (conditions, allergies,
-     * medicines ...). Patients see these values but cannot change them. @return true if something was saved
-     */
+    //opens the edit dialog for the patient's health notes
     private void editHealthProfileDialog(PatientRecord patient, Runnable onSaved, Button trigger) {
         com.healthcare.model.User doctor = com.healthcare.model.UserSession.getCurrentUser();
         int patientId = Integer.parseInt(patient.getId().substring(1));
@@ -309,6 +280,7 @@ public class DoctorPatientRecordsView extends BaseView {
                 trigger);
     }
 
+    //shows the dialog to change the patient's health notes
     private void showHealthDialog(PatientRecord patient, int patientId, com.healthcare.model.User doctor,
                                   java.util.Map<String, String> saved, Runnable onSaved, Button trigger) {
         String[] conditionNames = {"Diabetes", "High Blood Pressure", "Heart Disease",
@@ -381,7 +353,7 @@ public class DoctorPatientRecordsView extends BaseView {
                 trigger);
     }
 
-    /** Loads the doctor's own records of the patient in the background and shows them. */
+    //loads the record details of the selected patient into the text area
     private void loadDetails(PatientRecord selected, TextArea target, Button trigger) {
         com.healthcare.model.User doctor = com.healthcare.model.UserSession.getCurrentUser();
 
@@ -415,7 +387,6 @@ public class DoctorPatientRecordsView extends BaseView {
                 trigger);
     }
 
-    // =====================================================
     public static class PatientRecord {
         private final StringProperty name;
         private final StringProperty id;

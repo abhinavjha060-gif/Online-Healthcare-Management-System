@@ -2,7 +2,6 @@ package com.healthcare;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -11,7 +10,6 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 public class AdminDashboard extends BaseView {
-
     private int[] loaded = {0, 0, 0, 0};
 
     @Override
@@ -21,17 +19,13 @@ public class AdminDashboard extends BaseView {
 
     @Override
     protected String title() {
-        return "Admin Dashboard - Online Healthcare Management System";
+        return "MediCare - Admin Dashboard";
     }
 
+    //builds the admin dashboard
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================
-        // HEADER
-        // =========================
-
-        Label title = new Label("Online Healthcare Management System");
+        Label title = new Label(com.healthcare.service.SettingsService.get(com.healthcare.dao.SettingsDAO.SYSTEM_NAME));
         title.setFont(Font.font("Arial", 22));
         title.setTextFill(Color.WHITE);
 
@@ -48,10 +42,6 @@ public class AdminDashboard extends BaseView {
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(15));
         header.setStyle("-fx-background-color: #1565C0;");
-
-        // =========================
-        // SIDEBAR
-        // =========================
 
         Label menuTitle = new Label("ADMIN MENU");
         menuTitle.setFont(Font.font("Arial", 18));
@@ -89,10 +79,6 @@ public class AdminDashboard extends BaseView {
         sidebar.setPrefWidth(220);
         sidebar.setStyle("-fx-background-color: #E3F2FD;");
 
-        // =========================
-        // DASHBOARD TITLE
-        // =========================
-
         Label dashboardTitle = new Label("Admin Dashboard");
         dashboardTitle.setFont(Font.font("Arial", 26));
 
@@ -104,11 +90,6 @@ public class AdminDashboard extends BaseView {
 
         VBox dashboardHeader = new VBox(5, dashboardTitle, subtitle);
 
-        // =========================
-        // DASHBOARD CARDS
-        // =========================
-
-        // numbers come from the database
         int[] counts = loaded;
 
         VBox usersCard = createCard(
@@ -139,10 +120,6 @@ public class AdminDashboard extends BaseView {
                 patientsCard
         );
 
-        // =========================
-        // QUICK INFORMATION
-        // =========================
-
         Label quickTitle = new Label("System Overview");
         quickTitle.setFont(Font.font("Arial", 20));
 
@@ -163,10 +140,6 @@ public class AdminDashboard extends BaseView {
                         "-fx-background-radius: 8;"
         );
 
-        // =========================
-        // MAIN CONTENT
-        // =========================
-
         VBox content = new VBox(
                 25,
                 dashboardHeader,
@@ -184,10 +157,6 @@ public class AdminDashboard extends BaseView {
         root.setTop(header);
         root.setLeft(sidebar);
         root.setCenter(scrollPane);
-
-        // =========================
-        // BUTTON ACTIONS
-        // =========================
 
         usersButton.setOnAction(event -> {
             UserManagementView view = new UserManagementView();
@@ -214,19 +183,11 @@ public class AdminDashboard extends BaseView {
             new LoginView().show(stage);
         });
 
-        // =========================
-        // SCENE
-        // =========================
-
         return root;
     }
 
-    // =========================
-    // CARD CREATION METHOD
-    // =========================
-
+    //creates one summary card with a title and a number
     private VBox createCard(String title, String value) {
-
         Label titleLabel = new Label(title);
         titleLabel.setFont(Font.font("Arial", 14));
         titleLabel.setTextFill(Color.GRAY);

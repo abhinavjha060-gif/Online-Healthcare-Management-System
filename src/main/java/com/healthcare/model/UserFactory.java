@@ -1,11 +1,9 @@
 package com.healthcare.model;
 
-/** Builds the right {@link User} subclass from a database row. */
 public final class UserFactory {
-
     private UserFactory() { }
 
-    /** @throws IllegalArgumentException for a role the application does not know */
+    //creates the right user object for a role
     public static User fromRow(int userId, String fullName, String email, String role) {
         return switch (role) {
             case "Patient" -> new Patient(userId, fullName, email);

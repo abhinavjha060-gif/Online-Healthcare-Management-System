@@ -8,7 +8,6 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
@@ -17,9 +16,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.Parent;
 import javafx.stage.Stage;
 
-
 public class DoctorAppointmentsView extends BaseView {
-
     private final DoctorService service = new DoctorService();
     private java.util.List<com.healthcare.model.PatientAppointment> initialRows = new java.util.ArrayList<>();
 
@@ -30,16 +27,12 @@ public class DoctorAppointmentsView extends BaseView {
 
     @Override
     protected String title() {
-        return "Doctor Appointments - Online Healthcare";
+        return "MediCare - Doctor Appointments";
     }
 
+    //builds the doctor appointments screen
     @Override
     protected Parent build(Stage stage) {
-
-        // =========================
-        // TITLE
-        // =========================
-
         Label title = new Label("My Appointments");
 
         title.setFont(
@@ -57,10 +50,6 @@ public class DoctorAppointmentsView extends BaseView {
         subtitle.setTextFill(
                 Color.web("#607D8B")
         );
-
-        // =========================
-        // TABLE
-        // =========================
 
         TableView<PatientAppointment> table = new TableView<>();
 
@@ -123,10 +112,6 @@ public class DoctorAppointmentsView extends BaseView {
 
         table.setPrefHeight(350);
 
-        // =========================
-        // BUTTONS + MESSAGE
-        // =========================
-
         Button confirmButton =
                 new Button("Confirm Appointment");
 
@@ -145,10 +130,6 @@ public class DoctorAppointmentsView extends BaseView {
                 Font.font("Arial", FontWeight.BOLD, 13)
         );
 
-        // =========================
-        // LOAD DATA FROM DATABASE
-        // =========================
-
         table.setItems(FXCollections.observableArrayList(initialRows));
 
         Runnable reload = () -> AsyncRunner.run(
@@ -156,12 +137,7 @@ public class DoctorAppointmentsView extends BaseView {
                 rows -> table.setItems(FXCollections.observableArrayList(rows)),
                 error -> showMessage(message, "Database error: " + error.getMessage(), false));
 
-        // =========================
-        // CONFIRM ACTION
-        // =========================
-
         confirmButton.setOnAction(event -> {
-
             PatientAppointment selected =
                     table.getSelectionModel().getSelectedItem();
 
@@ -185,12 +161,7 @@ public class DoctorAppointmentsView extends BaseView {
                     confirmButton);
         });
 
-        // =========================
-        // COMPLETE ACTION
-        // =========================
-
         completeButton.setOnAction(event -> {
-
             PatientAppointment selected =
                     table.getSelectionModel().getSelectedItem();
 
@@ -205,7 +176,6 @@ public class DoctorAppointmentsView extends BaseView {
                 return;
             }
 
-            // small form: diagnosis + prescription
             Dialog<ButtonType> dialog = new Dialog<>();
 
             dialog.setTitle("Complete Visit");
@@ -237,7 +207,6 @@ public class DoctorAppointmentsView extends BaseView {
             );
 
             dialog.showAndWait().ifPresent(response -> {
-
                 if (response != ButtonType.OK) {
                     return;
                 }
@@ -267,12 +236,7 @@ public class DoctorAppointmentsView extends BaseView {
             });
         });
 
-        // =========================
-        // CANCEL ACTION
-        // =========================
-
         cancelButton.setOnAction(event -> {
-
             PatientAppointment selected =
                     table.getSelectionModel().getSelectedItem();
 
@@ -295,21 +259,12 @@ public class DoctorAppointmentsView extends BaseView {
                     cancelButton);
         });
 
-        // =========================
-        // BACK ACTION
-        // =========================
-
         backButton.setOnAction(event -> {
-
             DoctorDashboard dashboard =
                     new DoctorDashboard();
 
             dashboard.show(stage);
         });
-
-        // =========================
-        // BUTTON AREA
-        // =========================
 
         HBox buttons = new HBox(15);
 
@@ -321,10 +276,6 @@ public class DoctorAppointmentsView extends BaseView {
                 cancelButton,
                 backButton
         );
-
-        // =========================
-        // CARD
-        // =========================
 
         VBox card = new VBox(20);
 
@@ -347,10 +298,6 @@ public class DoctorAppointmentsView extends BaseView {
                 message
         );
 
-        // =========================
-        // ROOT
-        // =========================
-
         StackPane root = new StackPane();
 
         root.setPadding(
@@ -363,16 +310,11 @@ public class DoctorAppointmentsView extends BaseView {
 
         root.getChildren().add(card);
 
-        // =========================
-        // SCENE
-        // =========================
-
         return root;
     }
 
-    // green text for success, red for errors
+    //shows a success or error message in a label
     private void showMessage(Label label, String text, boolean success) {
-
         label.setText(text);
 
         label.setTextFill(

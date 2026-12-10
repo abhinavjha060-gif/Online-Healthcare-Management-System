@@ -15,9 +15,8 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Simultaneous booking is decided by the database's unique key, not by Java code. */
 class BookingRaceTest extends DbTestBase {
-
+    //ten threads booking one slot give exactly one booking
     @Test
     void tenThreadsBookingOneSlotGetExactlyOneBooking() throws Exception {
         LocalDate day = LocalDate.now().plusDays(40);
@@ -33,7 +32,7 @@ class BookingRaceTest extends DbTestBase {
             int patientId = 5 + (i % 3);
             results.add(pool.submit(() -> {
                 ready.countDown();
-                go.await();                                   // all threads are released together
+                go.await();
                 return new AppointmentDAO().book(patientId, 3, day, time, "race");
             }));
         }
@@ -58,6 +57,7 @@ class BookingRaceTest extends DbTestBase {
                 + "AND appointment_date = '" + day + "' AND appointment_time = '09:30:00'"));
     }
 
+    //a cancelled slot can be booked again
     @Test
     void cancelledSlotCanBeBookedAgain() throws Exception {
         LocalDate day = LocalDate.now().plusDays(41);
@@ -76,6 +76,7 @@ class BookingRaceTest extends DbTestBase {
         assertEquals(AppointmentDAO.BOOKED, dao.book(6, 4, day, time, "after cancel"));
     }
 
+    //rescheduling onto a booked slot is refused
     @Test
     void rescheduleOntoABookedSlotIsRefused() throws Exception {
         LocalDate day = LocalDate.now().plusDays(42);

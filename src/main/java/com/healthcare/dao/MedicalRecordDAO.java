@@ -17,18 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * DAO for the `medical_records` table.
- * <ul>
- *   <li>Every method takes the ACTING user and checks {@link ClinicalAccess} first
- *       (patient: own data, doctor: patients with a non-cancelled appointment, admin: nothing).</li>
- *   <li>diagnosis, prescription and notes are encrypted here (with PatientHealthDAO, the only
- *       classes that call {@link FieldCipher}).</li>
- *   <li>Reads and writes are written to audit_log (ids only, never the content).</li>
- * </ul>
- */
 public class MedicalRecordDAO extends BaseDAO {
-
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.ENGLISH);
 
@@ -39,16 +28,15 @@ public class MedicalRecordDAO extends BaseDAO {
         this(null);
     }
 
-    /** @param cipher null = the application-wide cipher (tests may pass their own) */
     public MedicalRecordDAO(FieldCipher cipher) {
         this.cipher = cipher;
     }
 
+    //returns the cipher used for clinical text
     private FieldCipher cipher() {
         return cipher != null ? cipher : FieldCipher.shared();
     }
 
-    /** One medical record. */
     public static class RecordItem {
         public final String date;
         public final String doctorName;
@@ -66,7 +54,6 @@ public class MedicalRecordDAO extends BaseDAO {
         }
     }
 
-    /** One row of the doctor's patient list. */
     public static class PatientSummary {
         public final int patientId;
         public final String name;
@@ -81,7 +68,6 @@ public class MedicalRecordDAO extends BaseDAO {
         }
     }
 
-    /** One record of a doctor, with its id so it can be edited. */
     public static class EditableRecord {
         public final int recordId;
         public final String date;
@@ -103,14 +89,9 @@ public class MedicalRecordDAO extends BaseDAO {
         }
     }
 
-    // ------------------------------------------------------------------
-    // reads
-    // ------------------------------------------------------------------
-
-    /** Records this doctor wrote for this patient (newest first), for editing. */
+    //returns the records a doctor may edit for a patient
     public List<EditableRecord> getEditableRecords(User actor, int patientId)
             throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.READ, "medical_records");
 
         String sql = "SELECT record_id, record_date, diagnosis, prescription, notes "
@@ -142,10 +123,9 @@ public class MedicalRecordDAO extends BaseDAO {
         return plain;
     }
 
-    /** Medical history of one patient (JOIN with users to get the doctor's name). */
+    //returns a patient's records
     public List<RecordItem> getForPatient(User actor, int patientId)
             throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.READ, "medical_records");
 
         String sql = "SELECT m.record_date, u.full_name, m.diagnosis, m.prescription, m.notes "
@@ -158,10 +138,9 @@ public class MedicalRecordDAO extends BaseDAO {
         return list;
     }
 
-    /** Records one doctor has written for one patient (the acting doctor). */
+    //returns the records one doctor wrote for a patient
     public List<RecordItem> getForDoctorAndPatient(User actor, int patientId)
             throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.READ, "medical_records");
 
         String sql = "SELECT m.record_date, u.full_name, m.diagnosis, m.prescription, m.notes "
@@ -175,13 +154,9 @@ public class MedicalRecordDAO extends BaseDAO {
         return list;
     }
 
-    /**
-     * Visits with the diagnosis the doctor wrote, for the patient's profile screen.
-     * Each row = {date dd/MM/yyyy, doctor, reason, diagnosis, prescription}.
-     */
+    //returns the consultation list shown for a patient
     public List<String[]> getConsultations(User actor, int patientId)
             throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.READ, "medical_records");
 
         String sql = "SELECT m.record_date, u.full_name, a.reason, m.diagnosis, m.prescription "
@@ -212,12 +187,8 @@ public class MedicalRecordDAO extends BaseDAO {
         return rows;
     }
 
-    /**
-     * Patients who have a NON-CANCELLED appointment with the acting doctor, with age and the
-     * doctor's latest diagnosis for them.
-     */
+    //returns the patients of the logged-in doctor
     public List<PatientSummary> getPatientsOfDoctor(User actor) throws DataAccessException, AccessDeniedException {
-
         if (actor == null || !actor.can(Permission.VIEW_PATIENT_RECORDS)) {
             audit.logQuietly(actor, AuditDAO.ACCESS_DENIED, "medical_records", "patient list",
                     "patient list requested without permission", false);
@@ -262,6 +233,7 @@ public class MedicalRecordDAO extends BaseDAO {
         return list;
     }
 
+    //runs the record query and decrypts the results
     private List<RecordItem> queryRecords(String sql, int patientId, int doctorId) throws DataAccessException {
         List<RecordItem> raw = execute(con -> {
             List<RecordItem> rows = new ArrayList<>();
@@ -288,14 +260,9 @@ public class MedicalRecordDAO extends BaseDAO {
         return list;
     }
 
-    // ------------------------------------------------------------------
-    // writes
-    // ------------------------------------------------------------------
-
-    /** Doctor writes a new record for one of his patients. */
+    //adds a medical record for a patient
     public void addRecord(User actor, int patientId, String diagnosis, String prescription, String notes)
             throws DataAccessException, AccessDeniedException {
-
         ClinicalAccess.require(this, actor, patientId, Mode.WRITE_RECORD, "medical_records");
 
         execute(con -> {
@@ -309,10 +276,9 @@ public class MedicalRecordDAO extends BaseDAO {
         audit.log(actor, AuditDAO.RECORD_WRITE, "patient", String.valueOf(patientId), "record created", true);
     }
 
-    /** Doctor updates one of his own records. */
+    //updates a medical record
     public boolean updateRecord(User actor, int recordId, String diagnosis, String prescription, String notes)
             throws DataAccessException, AccessDeniedException {
-
         Integer patientId = execute(con -> {
             try (PreparedStatement ps = con.prepareStatement(
                     "SELECT patient_id FROM medical_records WHERE record_id = ? AND doctor_id = ?")) {
@@ -349,14 +315,10 @@ public class MedicalRecordDAO extends BaseDAO {
         return changed;
     }
 
-    /**
-     * Low-level insert (no access check, no audit): used by DatabaseInitializer and inside the
-     * transaction of DoctorAppointmentDAO.complete, which have already decided who may write.
-     */
+    //inserts an encrypted record inside the caller's transaction
     public void insertRecord(Connection con, int patientId, int doctorId, Integer appointmentId,
                              String diagnosis, String prescription, String notes, LocalDate date)
             throws DataAccessException {
-
         String sql = "INSERT INTO medical_records "
                 + "(patient_id, doctor_id, appointment_id, diagnosis, prescription, notes, record_date) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -378,6 +340,7 @@ public class MedicalRecordDAO extends BaseDAO {
         }
     }
 
+    //turns null into an empty string
     private static String nz(String s) {
         return s == null || s.isEmpty() ? "-" : s;
     }

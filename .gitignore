@@ -41,11 +41,9 @@ src/main/resources/db.properties
 .idea/
 *.iml
 
-### Review 2 additions ###
-*.exe
+### Local files ###
 *.zip
 .env
 .medicare/
 **/db.properties
 !**/db.properties.example
-dist/

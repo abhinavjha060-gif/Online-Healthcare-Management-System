@@ -3,8 +3,8 @@ package com.healthcare;
 import com.healthcare.database.DatabaseConnection;
 import java.sql.Connection;
 
-/* Run this class to check the database settings without opening the app. */
 public class TestDB {
+    //checks the database connection from the command line
     public static void main(String[] args) {
         System.out.println("Trying: " + DatabaseConnection.getUrl());
 

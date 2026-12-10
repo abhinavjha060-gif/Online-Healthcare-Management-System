@@ -10,10 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** DAO for the admin's User Management screen. */
 public class UserAdminDAO extends BaseDAO implements Repository<UserAdminDAO.UserRow, Integer> {
-
-    /** One row of the user table. */
     public static class UserRow {
         public final int id;
         public final String name;
@@ -32,11 +29,13 @@ public class UserAdminDAO extends BaseDAO implements Repository<UserAdminDAO.Use
 
     public enum Result { OK, EMAIL_EXISTS, NOT_FOUND }
 
+    //converts one result row into a user row
     private static UserRow map(ResultSet rs) throws SQLException {
         return new UserRow(rs.getInt("user_id"), rs.getString("full_name"), rs.getString("email"),
                 rs.getString("role"), rs.getString("status"));
     }
 
+    //returns all users
     @Override
     public List<UserRow> findAll() throws DataAccessException {
         return execute(con -> {
@@ -52,6 +51,7 @@ public class UserAdminDAO extends BaseDAO implements Repository<UserAdminDAO.Use
         });
     }
 
+    //returns one user by id
     @Override
     public Optional<UserRow> findById(Integer userId) throws DataAccessException {
         return execute(con -> {
@@ -65,14 +65,9 @@ public class UserAdminDAO extends BaseDAO implements Repository<UserAdminDAO.Use
         });
     }
 
-    /**
-     * Adds a user: one row in `users` and (Doctor / Patient) one in `doctors` / `patients`,
-     * all in ONE transaction. The password arrives already hashed and the account is flagged
-     * must_change_password, so the temporary password only works once.
-     */
+    //adds a user with a temporary password
     public Result addUser(String name, String email, String role, String specialization,
                           String temporaryPasswordHash) throws DataAccessException {
-
         String userSql = "INSERT INTO users (full_name, email, password_hash, role, must_change_password) "
                 + "VALUES (?, ?, ?, ?, TRUE)";
         try {
@@ -114,7 +109,7 @@ public class UserAdminDAO extends BaseDAO implements Repository<UserAdminDAO.Use
         }
     }
 
-    /** Changes name and e-mail (the role of an existing user is not changed). */
+    //changes the name and email of a user
     public Result updateUser(int userId, String name, String email) throws DataAccessException {
         try {
             return execute(con -> {
@@ -135,7 +130,7 @@ public class UserAdminDAO extends BaseDAO implements Repository<UserAdminDAO.Use
         }
     }
 
-    /** Active <-> Inactive. An Inactive user cannot log in. */
+    //activates or deactivates a user
     public boolean setStatus(int userId, String status) throws DataAccessException {
         return execute(con -> {
             try (PreparedStatement ps = con.prepareStatement("UPDATE users SET status = ? WHERE user_id = ?")) {
@@ -146,7 +141,22 @@ public class UserAdminDAO extends BaseDAO implements Repository<UserAdminDAO.Use
         });
     }
 
-    /** Deletes the user; ON DELETE CASCADE also removes the doctor / patient row and its data. */
+    //checks if the user wrote or owns any medical records (deleting the user would destroy them)
+    public boolean hasClinicalRecords(int userId) throws DataAccessException {
+        return execute(con -> {
+            try (PreparedStatement ps = con.prepareStatement(
+                    "SELECT COUNT(*) FROM medical_records WHERE patient_id = ? OR doctor_id = ?")) {
+                ps.setInt(1, userId);
+                ps.setInt(2, userId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getInt(1) > 0;
+                }
+            }
+        });
+    }
+
+    //deletes a user
     public boolean delete(int userId) throws DataAccessException {
         return execute(con -> {
             try (PreparedStatement ps = con.prepareStatement("DELETE FROM users WHERE user_id = ?")) {
